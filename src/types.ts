@@ -1,0 +1,113 @@
+export type Lang = 'en' | 'ar';
+export type TrackId = 'python-ds' | 'data-analysis';
+export type ThemeMode = 'dark' | 'light';
+
+export interface BilingualText {
+  en: string;
+  ar: string;
+}
+
+export interface AnnotatedLine {
+  code: string;
+  note?: BilingualText;
+  highlight?: 'cyan' | 'amber' | 'rose' | 'emerald';
+}
+
+export interface EdgeCaseTrap {
+  title: BilingualText;
+  wrongCode?: string;
+  rightCode?: string;
+  explanation: BilingualText;
+}
+
+export interface StudySection {
+  id: string;
+  title: BilingualText;
+  deckRef?: string;
+  summary: BilingualText;
+  deepWalkthrough: BilingualText[];
+  analogy?: BilingualText;
+  codeLanguage?: 'python' | 'dax' | 'm';
+  annotatedCode?: AnnotatedLine[];
+  styleNote?: BilingualText;
+  keyTable?: {
+    headers: string[];
+    rows: string[][];
+  };
+  traps?: EdgeCaseTrap[];
+  visualizerId?:
+    | 'array-ops'
+    | 'sll-ops'
+    | 'dll-ops'
+    | 'lotus-star-schema'
+    | 'lotus-pq-pipeline'
+    | 'lotus-kpi-story';
+}
+
+export interface StudyModule {
+  id: string;
+  track: TrackId;
+  order: number;
+  badge: string;
+  title: BilingualText;
+  subtitle: BilingualText;
+  deckSource: string;
+  sections: StudySection[];
+}
+
+export type QuestionCategory = 'tracing' | 'bug-hunt' | 'edge-case' | 'scenario';
+
+export interface PracticeQuestion {
+  id: string;
+  track: TrackId;
+  moduleId: string;
+  category: QuestionCategory;
+  difficulty: 'Core' | 'Applied' | 'Tricky';
+  prompt: BilingualText;
+  codeSnippet?: string;
+  codeLanguage?: 'python' | 'dax' | 'm';
+  options: {
+    id: string;
+    label: string;
+    whyWrong?: BilingualText;
+  }[];
+  correctOptionId: string;
+  hint: BilingualText;
+  modelAnswer: {
+    coreConcept: BilingualText;
+    walkthrough: BilingualText[];
+    takeaway: BilingualText;
+  };
+}
+
+export interface CaseStudyTest {
+  name: string;
+  description: BilingualText;
+  mockInputs?: string[];
+  testCode: string; // Python assertions appended after user code
+}
+
+export interface CaseStudy {
+  id: string;
+  moduleId: string;
+  deckSource: string;
+  sourceKind: 'official' | 'extra';
+  title: BilingualText;
+  scenario: BilingualText;
+  requirements: BilingualText[];
+  starterCode: string;
+  hints: BilingualText[];
+  tests: CaseStudyTest[];
+  modelAnswerCode: string;
+  modelWalkthrough: BilingualText[];
+  styleNote?: BilingualText;
+}
+
+export interface ProgressState {
+  completedSections: string[];
+  solvedQuestions: string[];
+  attemptedQuestions: Record<string, number>;
+  solvedCaseStudies: string[];
+  attemptedCaseStudies: string[]; // Unlocks model answer popup!
+  savedCode: Record<string, string>;
+}
