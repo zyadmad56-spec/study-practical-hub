@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   XCircle,
@@ -43,6 +43,11 @@ const CATEGORY_LABELS: Record<QuestionCategory, { en: string; ar: string; color:
     ar: 'سيناريو عملي',
     color: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30',
   },
+  storytelling: {
+    en: 'Storytelling & KPIs',
+    ar: 'سرد القصة والـ KPIs',
+    color: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+  },
 };
 
 export const PracticeSection: React.FC<PracticeSectionProps> = ({
@@ -58,6 +63,10 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   const [checkedStatus, setCheckedStatus] = useState<Record<string, 'correct' | 'wrong' | null>>({});
   const [showHint, setShowHint] = useState<Record<string, boolean>>({});
   const [modelModalQuestion, setModelModalQuestion] = useState<PracticeQuestion | null>(null);
+
+  useEffect(() => {
+    setSelectedCategory('all');
+  }, [questions]);
 
   const filtered = questions.filter((q) => {
     if (moduleFilter !== 'all' && q.moduleId !== moduleFilter) return false;
@@ -102,7 +111,9 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
             }`}
           >
-            {lang === 'ar' ? `الكل (${filtered.length})` : `All (${questions.filter((q) => moduleFilter === 'all' || q.moduleId === moduleFilter).length})`}
+            {lang === 'ar'
+              ? `الكل (${questions.filter((q) => moduleFilter === 'all' || q.moduleId === moduleFilter).length})`
+              : `All (${questions.filter((q) => moduleFilter === 'all' || q.moduleId === moduleFilter).length})`}
           </button>
           {(Object.keys(CATEGORY_LABELS) as QuestionCategory[]).map((cat) => {
             const count = questions.filter(

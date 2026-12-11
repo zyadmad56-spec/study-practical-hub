@@ -10,6 +10,9 @@ export const DEFAULT_PROGRESS: ProgressState = {
   solvedCaseStudies: [],
   attemptedCaseStudies: [],
   savedCode: {},
+  practicedStories: [],
+  attemptedStories: [],
+  savedPitches: {},
 };
 
 export interface UserPrefs {
@@ -68,6 +71,8 @@ export function encodeSyncCode(progress: ProgressState): string {
     sq: progress.solvedQuestions,
     sc: progress.solvedCaseStudies,
     ac: progress.attemptedCaseStudies,
+    ps: progress.practicedStories || [],
+    as: progress.attemptedStories || [],
   });
   const bytes = new TextEncoder().encode(payload);
   let bin = '';
@@ -96,6 +101,8 @@ export function decodeSyncCode(code: string): ProgressState | null {
       solvedQuestions: Array.isArray(data.sq) ? data.sq : [],
       solvedCaseStudies: Array.isArray(data.sc) ? data.sc : [],
       attemptedCaseStudies: Array.isArray(data.ac) ? data.ac : [],
+      practicedStories: Array.isArray(data.ps) ? data.ps : [],
+      attemptedStories: Array.isArray(data.as) ? data.as : [],
     };
   } catch {
     return null;

@@ -75,7 +75,7 @@ export const SyncModal: React.FC<SyncModalProps> = ({
 
         <div className="space-y-5">
           {/* Stats */}
-          <div className="grid grid-cols-3 gap-2 text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
             <div className="rounded-xl bg-slate-100 p-3 dark:bg-slate-800/70">
               <div className="font-mono text-lg font-bold text-cyan-500">
                 {progress.completedSections.length}
@@ -98,6 +98,14 @@ export const SyncModal: React.FC<SyncModalProps> = ({
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400">
                 {lang === 'ar' ? 'حالات عملية' : 'Cases Solved'}
+              </div>
+            </div>
+            <div className="rounded-xl bg-slate-100 p-3 dark:bg-slate-800/70">
+              <div className="font-mono text-lg font-bold text-teal-400">
+                {(progress.practicedStories || []).length}
+              </div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">
+                {lang === 'ar' ? 'قصص متدربة' : 'Stories Practiced'}
               </div>
             </div>
           </div>

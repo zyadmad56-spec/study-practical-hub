@@ -1,16 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, X, BookOpen, Code2, HelpCircle, ArrowRight } from 'lucide-react';
-import { CaseStudy, Lang, PracticeQuestion, StudyModule, TrackId } from '../types';
+import { Search, X, BookOpen, Code2, HelpCircle, ArrowRight, Mic } from 'lucide-react';
+import { CaseStudy, Lang, PracticeQuestion, StorytellingCase, StudyModule, TrackId } from '../types';
 
 interface SearchResult {
   id: string;
   track: TrackId;
-  kind: 'section' | 'case-study' | 'question';
+  kind: 'section' | 'case-study' | 'storytelling' | 'question';
   title: string;
   subtitle: string;
   targetModuleId?: string;
   targetSectionId?: string;
   targetCaseId?: string;
+  targetStoryId?: string;
 }
 
 interface GlobalSearchModalProps {
@@ -19,6 +20,7 @@ interface GlobalSearchModalProps {
   lang: Lang;
   modules: StudyModule[];
   caseStudies: CaseStudy[];
+  storytellingCases?: StorytellingCase[];
   questions: PracticeQuestion[];
   onNavigate: (result: SearchResult) => void;
 }
@@ -29,6 +31,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   lang,
   modules,
   caseStudies,
+  storytellingCases = [],
   questions,
   onNavigate,
 }) => {
@@ -73,6 +76,20 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       }
     }
 
+    for (const sc of storytellingCases) {
+      const hay = `${sc.title.en} ${sc.title.ar} ${sc.rawSituation.en} ${sc.rawSituation.ar} ${sc.shadyTrapPrompt.en} ${sc.sourceDeck} ${sc.audience}`.toLowerCase();
+      if (!q || hay.includes(q)) {
+        out.push({
+          id: `st-${sc.id}`,
+          track: 'data-analysis',
+          kind: 'storytelling',
+          title: sc.title[lang],
+          subtitle: `Defense Lab · ${sc.sourceDeck}`,
+          targetStoryId: sc.id,
+        });
+      }
+    }
+
     for (const pq of questions) {
       const hay = `${pq.prompt.en} ${pq.prompt.ar} ${pq.category} ${pq.codeSnippet || ''}`.toLowerCase();
       if (q && hay.includes(q)) {
@@ -88,7 +105,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     }
 
     return out.slice(0, 18);
-  }, [query, modules, caseStudies, questions, lang]);
+  }, [query, modules, caseStudies, storytellingCases, questions, lang]);
 
   if (!open) return null;
 
@@ -110,8 +127,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               lang === 'ar'
-                ? 'ابحث في المسارين: Linked List، DLL، Power Query، DAX، Lotus KPIs...'
-                : 'Search both tracks: Linked List, push_back, DAX, Star Schema, Case Studies...'
+                ? 'ابحث في المسارين: Linked List، Mean/Median، KPIs، Power Query، DAX، Storytelling...'
+                : 'Search both tracks: Linked List, Mean/Median, KPIs, DAX, Storytelling, Case Studies...'
             }
             className="flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
           />
@@ -145,7 +162,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                       r.kind === 'section'
                         ? 'bg-cyan-500/15 text-cyan-500'
-                        : r.kind === 'case-study'
+                        : r.kind === 'case-study' || r.kind === 'storytelling'
                         ? 'bg-emerald-500/15 text-emerald-500'
                         : 'bg-indigo-500/15 text-indigo-400'
                     }`}
@@ -154,6 +171,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                       <BookOpen className="h-4 w-4" />
                     ) : r.kind === 'case-study' ? (
                       <Code2 className="h-4 w-4" />
+                    ) : r.kind === 'storytelling' ? (
+                      <Mic className="h-4 w-4" />
                     ) : (
                       <HelpCircle className="h-4 w-4" />
                     )}
@@ -163,7 +182,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                       {r.title}
                     </div>
                     <div className="truncate text-xs text-slate-500 dark:text-slate-400">
-                      {r.track === 'python-ds' ? 'Track 1 · Python DS' : 'Track 2 · Power BI & KPIs'} —{' '}
+                      {r.track === 'python-ds' ? 'Track 1 · Python DS' : 'Track 2 · DA Theory & Power BI'} —{' '}
                       {r.subtitle}
                     </div>
                   </div>

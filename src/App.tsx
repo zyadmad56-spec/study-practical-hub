@@ -15,6 +15,7 @@ import {
   HelpCircle,
   Terminal,
   Sparkles,
+  Mic,
 } from 'lucide-react';
 import { Lang, ProgressState, ThemeMode, TrackId } from './types';
 import {
@@ -29,13 +30,15 @@ import { TRACK1_CASE_STUDIES } from './data/track1CaseStudies';
 import { TRACK1_QUESTIONS } from './data/track1Questions';
 import { TRACK2_MODULES } from './data/track2Modules';
 import { TRACK2_QUESTIONS } from './data/track2Questions';
+import { TRACK2_STORYTELLING_CASES } from './data/track2StorytellingCases';
 import { StudySectionCard } from './components/StudySectionCard';
 import { PracticeSection } from './components/PracticeSection';
 import { CaseStudiesLab } from './components/CaseStudiesLab';
+import { StorytellingLab } from './components/StorytellingLab';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { SyncModal } from './components/SyncModal';
 
-type ViewTab = 'study' | 'cases' | 'practice';
+type ViewTab = 'study' | 'cases' | 'storytelling' | 'practice';
 
 export default function App() {
   const initialPrefs = useMemo(() => loadPrefs(), []);
@@ -45,6 +48,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ViewTab>('study');
   const [activeModuleId, setActiveModuleId] = useState<string>('');
   const [activeCaseId, setActiveCaseId] = useState<string | undefined>(undefined);
+  const [activeStoryId, setActiveStoryId] = useState<string | undefined>(undefined);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [syncOpen, setSyncOpen] = useState<boolean>(false);
@@ -90,6 +94,8 @@ export default function App() {
   const handleSwitchTrack = (track: TrackId) => {
     setActiveTrack(track);
     if (track === 'data-analysis' && activeTab === 'cases') {
+      setActiveTab('study');
+    } else if (track === 'python-ds' && activeTab === 'storytelling') {
       setActiveTab('study');
     }
     const firstMod = track === 'python-ds' ? TRACK1_MODULES[0] : TRACK2_MODULES[0];
@@ -144,6 +150,35 @@ export default function App() {
         ? p
         : { ...p, solvedCaseStudies: [...p.solvedCaseStudies, caseId] }
     );
+  };
+
+  const saveStoryPitch = (storyId: string, pitch: string) => {
+    setProgress((p) => ({
+      ...p,
+      savedPitches: { ...(p.savedPitches || {}), [storyId]: pitch },
+    }));
+  };
+
+  const markStoryAttempted = (storyId: string) => {
+    setProgress((p) => {
+      const current = p.attemptedStories || [];
+      return current.includes(storyId)
+        ? p
+        : { ...p, attemptedStories: [...current, storyId] };
+    });
+  };
+
+  const markStoryPracticed = (storyId: string) => {
+    setProgress((p) => {
+      const current = p.practicedStories || [];
+      const exists = current.includes(storyId);
+      return {
+        ...p,
+        practicedStories: exists
+          ? current.filter((id) => id !== storyId)
+          : [...current, storyId],
+      };
+    });
   };
 
   const jumpToSection = (modId: string, secId: string) => {
@@ -278,7 +313,7 @@ export default function App() {
           <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-72 shrink-0 overflow-y-auto border-r border-slate-200 bg-white/70 p-4 dark:border-slate-800/80 dark:bg-slate-950/80 lg:block">
             <div className="mb-3 flex items-center justify-between">
               <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                {activeTrack === 'python-ds' ? 'Track 1 · Syllabus TOC' : 'Track 2 · Lotus TOC'}
+                {activeTrack === 'python-ds' ? 'Track 1 · Syllabus TOC' : 'Track 2 · Theory & Power BI'}
               </span>
               <span className="font-mono text-xs text-cyan-500">
                 {doneSectionsCount}/{trackSectionIds.length}
@@ -286,45 +321,61 @@ export default function App() {
             </div>
 
             <nav className="space-y-4">
-              {trackModules.map((mod) => (
-                <div key={mod.id} className="space-y-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveModuleId(mod.id);
-                      setActiveTab('study');
-                    }}
-                    className={`w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-bold transition ${
-                      activeTab === 'study' && currentModule.id === mod.id
-                        ? 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
-                        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900'
-                    }`}
-                  >
-                    <span className="mr-1.5 font-mono text-[10px] opacity-70">{mod.badge}</span>
-                    {mod.title[lang]}
-                  </button>
-                  <div className="space-y-0.5 pl-3">
-                    {mod.sections.map((sec) => {
-                      const done = progress.completedSections.includes(sec.id);
-                      return (
-                        <button
-                          key={sec.id}
-                          type="button"
-                          onClick={() => jumpToSection(mod.id, sec.id)}
-                          className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-200"
-                        >
-                          <CheckCircle2
-                            className={`h-3.5 w-3.5 shrink-0 ${
-                              done ? 'text-emerald-500' : 'text-slate-300 dark:text-slate-700'
-                            }`}
-                          />
-                          <span className="truncate">{sec.title[lang]}</span>
-                        </button>
-                      );
-                    })}
+              {trackModules.map((mod, idx) => {
+                const prevGroup = idx > 0 ? trackModules[idx - 1].group : undefined;
+                const showGroupHeader =
+                  activeTrack === 'data-analysis' && mod.group && mod.group !== prevGroup;
+                return (
+                  <div key={mod.id} className="space-y-1">
+                    {showGroupHeader && (
+                      <div className="pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-indigo-500 dark:text-indigo-400">
+                        {mod.group === 'da-theory'
+                          ? lang === 'ar'
+                            ? 'المجموعة 1 · أساسيات التحليل والـ KPIs'
+                            : 'Group 1 · Data Analysis Theory (Ch. 3–4)'
+                          : lang === 'ar'
+                          ? 'المجموعة 2 · Power BI (مشروع لوتس)'
+                          : 'Group 2 · Power BI (Lotus Egypt)'}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveModuleId(mod.id);
+                        setActiveTab('study');
+                      }}
+                      className={`w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-bold transition ${
+                        activeTab === 'study' && currentModule.id === mod.id
+                          ? 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
+                          : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900'
+                      }`}
+                    >
+                      <span className="mr-1.5 font-mono text-[10px] opacity-70">{mod.badge}</span>
+                      {mod.title[lang]}
+                    </button>
+                    <div className="space-y-0.5 pl-3">
+                      {mod.sections.map((sec) => {
+                        const done = progress.completedSections.includes(sec.id);
+                        return (
+                          <button
+                            key={sec.id}
+                            type="button"
+                            onClick={() => jumpToSection(mod.id, sec.id)}
+                            className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-200"
+                          >
+                            <CheckCircle2
+                              className={`h-3.5 w-3.5 shrink-0 ${
+                                done ? 'text-emerald-500' : 'text-slate-300 dark:text-slate-700'
+                              }`}
+                            />
+                            <span className="truncate">{sec.title[lang]}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
               <div className="border-t border-slate-200 pt-3 dark:border-slate-800 space-y-1">
                 {activeTrack === 'python-ds' && (
@@ -343,6 +394,26 @@ export default function App() {
                     </span>
                     <span className="font-mono text-[11px]">
                       {progress.solvedCaseStudies.length}/{TRACK1_CASE_STUDIES.length}
+                    </span>
+                  </button>
+                )}
+
+                {activeTrack === 'data-analysis' && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('storytelling')}
+                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition ${
+                      activeTab === 'storytelling'
+                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Mic className="h-4 w-4 text-emerald-500" />
+                      {lang === 'ar' ? 'مختبر سرد القصة والدفاع' : 'Storytelling & Defense Lab'}
+                    </span>
+                    <span className="font-mono text-[11px]">
+                      {(progress.practicedStories || []).length}/{TRACK2_STORYTELLING_CASES.length}
                     </span>
                   </button>
                 )}
@@ -379,7 +450,7 @@ export default function App() {
                   <Sparkles className="h-3.5 w-3.5" />
                   {activeTrack === 'python-ds'
                     ? 'Track 1 · Practical Exam · Strictly 4 Decks'
-                    : 'Track 2 · Power BI, KPIs & Storytelling · Lotus Egypt'}
+                    : 'Track 2 · Ch. 3–4 Storytelling & KPIs + Lotus Power BI'}
                 </div>
                 <h1
                   className={`text-2xl font-extrabold tracking-tight sm:text-3xl ${
@@ -433,6 +504,16 @@ export default function App() {
                     </div>
                   </div>
                 )}
+                {activeTrack === 'data-analysis' && (
+                  <div className="rounded-xl border border-slate-700/80 bg-slate-800/60 px-4 py-2.5 text-center">
+                    <div className="font-mono text-lg font-bold text-emerald-400">
+                      {(progress.practicedStories || []).length}/{TRACK2_STORYTELLING_CASES.length}
+                    </div>
+                    <div className="text-[11px] text-slate-400">
+                      {lang === 'ar' ? 'سرد القصة' : 'Defense Lab'}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -465,6 +546,23 @@ export default function App() {
                   {lang === 'ar'
                     ? `مختبر الحالات العملية (${TRACK1_CASE_STUDIES.length})`
                     : `Case Studies Lab (${TRACK1_CASE_STUDIES.length})`}
+                </button>
+              )}
+
+              {activeTrack === 'data-analysis' && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('storytelling')}
+                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                    activeTab === 'storytelling'
+                      ? 'bg-emerald-500 text-slate-950'
+                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  }`}
+                >
+                  <Mic className="h-4 w-4" />
+                  {lang === 'ar'
+                    ? `مختبر سرد القصة والدفاع (${TRACK2_STORYTELLING_CASES.length})`
+                    : `Storytelling & Defense Lab (${TRACK2_STORYTELLING_CASES.length})`}
                 </button>
               )}
 
@@ -557,6 +655,21 @@ export default function App() {
             />
           )}
 
+          {/* ==================== TAB 2B: TRACK 2 STORYTELLING & DEFENSE LAB ==================== */}
+          {activeTab === 'storytelling' && activeTrack === 'data-analysis' && (
+            <StorytellingLab
+              cases={TRACK2_STORYTELLING_CASES}
+              lang={lang}
+              practicedIds={progress.practicedStories || []}
+              attemptedIds={progress.attemptedStories || []}
+              savedPitches={progress.savedPitches || {}}
+              onSavePitch={saveStoryPitch}
+              onMarkAttempted={markStoryAttempted}
+              onMarkPracticed={markStoryPracticed}
+              initialCaseId={activeStoryId}
+            />
+          )}
+
           {/* ==================== TAB 3: PRACTICE QUESTIONS ==================== */}
           {activeTab === 'practice' && (
             <PracticeSection
@@ -577,6 +690,7 @@ export default function App() {
         lang={lang}
         modules={allModules}
         caseStudies={TRACK1_CASE_STUDIES}
+        storytellingCases={TRACK2_STORYTELLING_CASES}
         questions={allQuestions}
         onNavigate={(r) => {
           setActiveTrack(r.track);
@@ -585,6 +699,9 @@ export default function App() {
           } else if (r.kind === 'case-study' && r.targetCaseId) {
             setActiveCaseId(r.targetCaseId);
             setActiveTab('cases');
+          } else if (r.kind === 'storytelling' && r.targetStoryId) {
+            setActiveStoryId(r.targetStoryId);
+            setActiveTab('storytelling');
           } else {
             setActiveTab('practice');
           }

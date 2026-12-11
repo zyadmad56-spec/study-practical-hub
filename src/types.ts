@@ -41,12 +41,17 @@ export interface StudySection {
     | 'dll-ops'
     | 'lotus-star-schema'
     | 'lotus-pq-pipeline'
-    | 'lotus-kpi-story';
+    | 'lotus-kpi-story'
+    | 'da-mean-median-balance'
+    | 'da-dispersion-stability'
+    | 'da-skew-zscore-corr'
+    | 'da-kpi-tree';
 }
 
 export interface StudyModule {
   id: string;
   track: TrackId;
+  group?: 'da-theory' | 'power-bi';
   order: number;
   badge: string;
   title: BilingualText;
@@ -55,7 +60,7 @@ export interface StudyModule {
   sections: StudySection[];
 }
 
-export type QuestionCategory = 'tracing' | 'bug-hunt' | 'edge-case' | 'scenario';
+export type QuestionCategory = 'tracing' | 'bug-hunt' | 'edge-case' | 'scenario' | 'storytelling';
 
 export interface PracticeQuestion {
   id: string;
@@ -103,6 +108,24 @@ export interface CaseStudy {
   styleNote?: BilingualText;
 }
 
+export type StorytellingAudience = 'executive' | 'manager' | 'analyst';
+
+export interface StorytellingCase {
+  id: string;
+  moduleId: string;
+  sourceDeck: string;
+  audience: StorytellingAudience;
+  title: BilingualText;
+  rawSituation: BilingualText;
+  kpiSnapshot: { label: string; value: string; note?: BilingualText }[];
+  shadyTrapPrompt: BilingualText;
+  checklistPrompts: BilingualText[];
+  recommendedVisuals: BilingualText;
+  recommendedAction: BilingualText;
+  modelExecutiveScript: string;
+  shadyDefenseFeedback: BilingualText[];
+}
+
 export interface ProgressState {
   completedSections: string[];
   solvedQuestions: string[];
@@ -110,4 +133,7 @@ export interface ProgressState {
   solvedCaseStudies: string[];
   attemptedCaseStudies: string[]; // Unlocks model answer popup!
   savedCode: Record<string, string>;
+  practicedStories?: string[];
+  attemptedStories?: string[];
+  savedPitches?: Record<string, string>;
 }
