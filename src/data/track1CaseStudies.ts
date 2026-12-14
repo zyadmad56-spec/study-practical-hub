@@ -1,6 +1,8 @@
 import { CaseStudy } from '../types';
+import { TRACK1_CASE_STUDY_GUIDES } from './track1CaseStudyGuides';
+import { TRACK1_NEW_CASE_STUDIES } from './track1NewCaseStudies';
 
-export const TRACK1_CASE_STUDIES: CaseStudy[] = [
+const BASE_TRACK1_CASE_STUDIES: CaseStudy[] = [
   /* =========================================================================
      OFFICIAL POWERPOINT CASE STUDIES (ALL 4 DECKS — 100% COVERAGE FIRST)
      ========================================================================= */
@@ -1523,4 +1525,19 @@ def recent_first():
       },
     ],
   },
+];
+
+const ENRICHED_BASE: CaseStudy[] = BASE_TRACK1_CASE_STUDIES.map((cs) => ({
+  ...cs,
+  guide: cs.guide ?? TRACK1_CASE_STUDY_GUIDES[cs.id],
+}));
+
+const OFFICIAL_NEW = TRACK1_NEW_CASE_STUDIES.filter((cs) => cs.sourceKind === 'official');
+const EXTRA_NEW = TRACK1_NEW_CASE_STUDIES.filter((cs) => cs.sourceKind === 'extra');
+
+export const TRACK1_CASE_STUDIES: CaseStudy[] = [
+  ...ENRICHED_BASE.filter((cs) => cs.sourceKind === 'official'),
+  ...OFFICIAL_NEW,
+  ...ENRICHED_BASE.filter((cs) => cs.sourceKind === 'extra'),
+  ...EXTRA_NEW,
 ];

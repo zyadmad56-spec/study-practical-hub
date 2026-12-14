@@ -4,8 +4,10 @@ export type ThemeMode = 'dark' | 'light';
 
 export type VisualizerId =
   | 'array-ops'
+  | 'dynamic-array-ops'
   | 'sll-ops'
   | 'dll-ops'
+  | 'stack-ops'
   | 'nile-pq-pipeline'
   | 'nile-star-schema'
   | 'nile-dax-context'
@@ -94,6 +96,34 @@ export interface CaseStudyTest {
   testCode: string; // Python assertions appended after user code
 }
 
+export interface CaseStudyDryRunStep {
+  step: BilingualText;
+  state: string;
+}
+
+export interface CaseStudyTrap {
+  title: BilingualText;
+  detail: BilingualText;
+}
+
+export interface CaseStudyCrossDsNote {
+  comparedWith: BilingualText;
+  similarity: BilingualText;
+  difference: BilingualText;
+}
+
+export interface CaseStudyGuide {
+  whyThisDs: BilingualText;
+  dryRun: CaseStudyDryRunStep[];
+  complexity: {
+    time: string;
+    space: string;
+    note: BilingualText;
+  };
+  practicalTraps: CaseStudyTrap[];
+  crossDsComparison?: CaseStudyCrossDsNote;
+}
+
 export interface CaseStudy {
   id: string;
   moduleId: string;
@@ -108,6 +138,7 @@ export interface CaseStudy {
   modelAnswerCode: string;
   modelWalkthrough: BilingualText[];
   styleNote?: BilingualText;
+  guide?: CaseStudyGuide;
 }
 
 export type StorytellingAudience = 'executive' | 'manager' | 'analyst';

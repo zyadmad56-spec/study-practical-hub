@@ -596,7 +596,7 @@ export default function App() {
                 <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 px-3 py-1 font-mono text-xs font-bold text-cyan-300">
                   <Sparkles className="h-3.5 w-3.5" />
                   {activeTrack === 'python-ds'
-                    ? 'Track 1 · Practical Exam · Strictly 4 Decks'
+                    ? `Track 1 · Practical Exam · ${TRACK1_MODULES.length} Decks + Dynamic Arrays & Stack`
                     : 'Track 2 · Ch. 3–4 KPIs + Nile Retail Group (Group 5 Web KPI & 6-Page BI)'}
                 </div>
                 <h1
@@ -615,8 +615,8 @@ export default function App() {
                 <p className="mt-2 text-sm text-slate-300">
                   {activeTrack === 'python-ds'
                     ? lang === 'ar'
-                      ? 'مخصص بالكامل لمحاضرات المادة الـ 4 مع محاكاة خطوة بخطوة للذاكرة والمؤشرات، وتشغيل حقيقي لكود بايثون (Pyodide) مع اختبارات آلية.'
-                      : 'Strictly aligned to the 4 course decks with interactive pointer visualizers, real WebAssembly Python (Pyodide) Case Studies, and zero rote trivia.'
+                      ? `مخصص بالكامل لمحاضرات المادة الـ ${TRACK1_MODULES.length} (شاملة المصفوفات الديناميكية و Stack) مع محاكاة خطوة بخطوة للذاكرة والمؤشرات، ووضع مراجعة الحالات بدون كود + تشغيل حقيقي لبايثون (Pyodide).`
+                      : `Strictly aligned to all ${TRACK1_MODULES.length} course decks (including Dynamic Arrays & Stack) with interactive pointer/resize visualizers, zero-code Case Study Walkthroughs, and real WebAssembly Python (Pyodide) tests.`
                     : lang === 'ar'
                     ? 'مبني مباشرة على بيانات مشروع Nile Retail Group الفعلية (Seed 42: صافي إيراد $11.36M، 10,001 أوردر، 383k جلسة ويب، 70 مشكلة جودة، 44 معادلة DAX، وتقرير الـ 6 صفحات + RLS).'
                     : 'Grounded directly in Nile Retail Group seed-42 data (USD $11.36M Net Revenue, 10,001 orders, 383,496 web sessions, 70 DQ issues, 44 DAX measures, Group 5 Web KPIs, and 6-page report + RLS).'}

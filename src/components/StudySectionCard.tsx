@@ -3,7 +3,13 @@ import { CheckCircle2, Circle, AlertTriangle, Lightbulb, Sparkles } from 'lucide
 import { Lang, StudySection, VisualizerId } from '../types';
 import { RichText } from './RichText';
 import { CodeBlock } from './CodeBlock';
-import { ArrayOpsVisualizer, SllOpsVisualizer, DllOpsVisualizer } from './visualizers/Track1Visualizers';
+import {
+  ArrayOpsVisualizer,
+  DynamicArrayOpsVisualizer,
+  SllOpsVisualizer,
+  DllOpsVisualizer,
+  StackOpsVisualizer,
+} from './visualizers/Track1Visualizers';
 import {
   NilePqPipelineVisualizer,
   NileStarSchemaVisualizer,
@@ -18,8 +24,10 @@ import {
 
 const VISUALIZER_REGISTRY: Record<VisualizerId, React.FC<{ lang: Lang }>> = {
   'array-ops': ArrayOpsVisualizer,
+  'dynamic-array-ops': DynamicArrayOpsVisualizer,
   'sll-ops': SllOpsVisualizer,
   'dll-ops': DllOpsVisualizer,
+  'stack-ops': StackOpsVisualizer,
   'nile-pq-pipeline': NilePqPipelineVisualizer,
   'nile-star-schema': NileStarSchemaVisualizer,
   'nile-dax-context': NileDaxContextVisualizer,

@@ -446,4 +446,347 @@ print(a.__pin)`,
       },
     },
   },
+  {
+    id: 't1-q8',
+    track: 'python-ds',
+    moduleId: 'ds-arrays',
+    category: 'tracing',
+    difficulty: 'Applied',
+    prompt: {
+      en: 'In `ScoreRecorder` (`dynamic_array.py`), `self.capacity` starts at `3` (`scores = [None, None, None]`). After calling `record_score()` **4 times** with `(2, 3, 1, 2)`, what are `len(game)`, `game.capacity`, and the time complexity of the 4th call?',
+      ar: 'في كلاس `ScoreRecorder` من `dynamic_array.py`، السعة بتبدأ بـ `3`. بعد استدعاء `record_score()` **4 مرات** بالقيم `(2, 3, 1, 2)`، ما قيمة `len(game)` و `game.capacity` والتعقيد الزمني للاستدعاء الرابع؟',
+    },
+    options: [
+      {
+        id: 'a',
+        label: '`n = 4`, `capacity = 4`, `O(1)`',
+        whyWrong: {
+          en: '`expand()` doubles capacity (`3 * 2 = 6`), it does NOT increment by 1.',
+          ar: 'دالة `expand()` بتضاعف السعة (`3 * 2 = 6`) مش بتزودها بـ 1.',
+        },
+      },
+      {
+        id: 'b',
+        label: '`n = 4`, `capacity = 6`, `O(n)` (triggered `expand()` copy)',
+      },
+      {
+        id: 'c',
+        label: '`n = 4`, `capacity = 6`, `O(1)` (no copying occurred)',
+        whyWrong: {
+          en: 'The 4th call triggers `expand()`, which loops `for i in range(self.n)` to copy all 3 old scores — that single call is `O(n)`.',
+          ar: 'الاستدعاء الرابع بيشغّل `expand()` اللي بتنسخ الـ 3 عناصر القديمة في لوب `O(n)`.',
+        },
+      },
+      {
+        id: 'd',
+        label: 'Raises `IndexError` on the 4th call',
+        whyWrong: {
+          en: '`if self.n == self.capacity: self.expand()` runs BEFORE writing `self.scores[self.n]`.',
+          ar: 'شرط `self.n == self.capacity` بيشغّل `expand()` قبل الكتابة، فمفيش `IndexError`.',
+        },
+      },
+    ],
+    correctOptionId: 'b',
+    hint: {
+      en: 'First 3 scores fill slots 0, 1, 2 (`n == capacity == 3`). What does `expand()` multiply `capacity` by, and what loop runs inside it?',
+      ar: 'أول 3 درجات بتملا الخانات 0 و 1 و 2 (`n == capacity == 3`). دالة `expand()` بتضرب السعة في كام وإيه اللوب اللي جواها؟',
+    },
+    modelAnswer: {
+      coreConcept: {
+        en: 'Dynamic arrays double capacity (`old_cap * 2`) when full and copy existing `n` elements in `O(n)` — making individual resizes `O(n)` while average append stays `O(1)` amortized.',
+        ar: 'المصفوفات الديناميكية تضاعف السعة عند الامتلاء وتنسخ العناصر القديمة في `O(n)`، بينما المتوسط يظل `O(1)` amortized.',
+      },
+      walkthrough: [
+        {
+          en: 'Calls 1–3 write into slots `0, 1, 2` in `O(1)` each -> `n = 3, capacity = 3`.',
+          ar: 'الاستدعاءات 1–3 بتكتب في `0, 1, 2` في `O(1)` -> `n = 3, capacity = 3`.',
+        },
+        {
+          en: 'Call 4 sees `self.n == self.capacity (3)` -> `expand()` allocates `new_cap = 6`, copies 3 items (`O(n)`), then writes slot `3` -> `n = 4, capacity = 6`.',
+          ar: 'الاستدعاء الرابع يلاقيها ممتلئة -> `expand()` تحجز `6` وتنسخ 3 عناصر (`O(n)`) ثم تكتب في خانة `3`.',
+        },
+      ],
+      takeaway: {
+        en: 'Dynamic array append: `O(1)` amortized, `O(n)` worst-case when resizing.',
+        ar: 'إضافة المصفوفة الديناميكية: `O(1)` بالمتوسط و `O(n)` في أسوأ حالة عند التوسيع.',
+      },
+    },
+  },
+  {
+    id: 't1-q9',
+    track: 'python-ds',
+    moduleId: 'ds-arrays',
+    category: 'bug-hunt',
+    difficulty: 'Tricky',
+    prompt: {
+      en: 'A student wrote manual `insert_at_index(arr, 1, "U")` on `arr = ["A", "B", "C"]` using a **forward** loop. What is `arr` after this buggy code runs?',
+      ar: 'طالب كتب `insert_at_index(arr, 1, "U")` على `arr = ["A", "B", "C"]` باستخدام لوب **للأمام**. إيه الناتج بعد تشغيل الكود الخاطئ ده؟',
+    },
+    codeSnippet: `arr = ["A", "B", "C"]
+arr.append(None)
+for i in range(1, len(arr) - 1):
+    arr[i + 1] = arr[i]
+arr[1] = "U"`,
+    codeLanguage: 'python',
+    options: [
+      {
+        id: 'a',
+        label: '`["A", "U", "B", "C"]`',
+        whyWrong: {
+          en: 'When `i = 1`, `arr[2]` becomes `"B"` (overwriting `"C"` BEFORE `"C"` is copied!).',
+          ar: 'لما `i = 1`، `arr[2]` بياخد `"B"` ويمسح `"C"` قبل ما تتنسخ!',
+        },
+      },
+      {
+        id: 'b',
+        label: '`["A", "U", "B", "B"]`',
+      },
+      {
+        id: 'c',
+        label: '`["A", "U", "C", None]`',
+        whyWrong: {
+          en: 'The loop runs for `i = 1` and `i = 2`, overwriting both slot 2 and slot 3 with `"B"`.',
+          ar: 'اللوب بيمر على `i = 1` و `i = 2` فبيكتب `"B"` في الخانتين 2 و 3.',
+        },
+      },
+      {
+        id: 'd',
+        label: 'Raises `IndexError`',
+        whyWrong: {
+          en: '`len(arr)` is 4, so `i` goes `1, 2` and `i + 1` goes `2, 3` — all in bounds.',
+          ar: 'طول المصفوفة 4 فالفهارس `2` و `3` داخل النطاق ومفيش `IndexError`.',
+        },
+      },
+    ],
+    correctOptionId: 'b',
+    hint: {
+      en: 'Trace `i = 1` (`arr[2] = arr[1]`) then `i = 2` (`arr[3] = arr[2]`) step by step!',
+      ar: 'تتبع `i = 1` (`arr[2] = arr[1]`) وبعدين `i = 2` (`arr[3] = arr[2]`) خطوة بخطوة!',
+    },
+    modelAnswer: {
+      coreConcept: {
+        en: 'Right-shifting for manual array insertion MUST loop **backward** (`range(len(arr) - 2, index - 1, -1)`), whereas left-shifting for deletion loops **forward**.',
+        ar: 'الإزاحة لليمين (إدراج) لازم تمشي **بالعكس**، بينما الإزاحة لليسار (حذف) بتمشي **للأمام**.',
+      },
+      walkthrough: [
+        {
+          en: 'Start: `["A", "B", "C", None]`. At `i = 1`: `arr[2] = arr[1]` -> `["A", "B", "B", None]` (`"C"` is overwritten!).',
+          ar: 'البداية `["A", "B", "C", None]`. عند `i = 1`: `arr[2]` يبقى `"B"` وتضيع `"C"`.',
+        },
+        {
+          en: 'At `i = 2`: `arr[3] = arr[2]` -> `["A", "B", "B", "B"]`. Finally `arr[1] = "U"` -> `["A", "U", "B", "B"]`.',
+          ar: 'عند `i = 2`: `arr[3]` يبقى `"B"`، وأخيراً `arr[1] = "U"` -> `["A", "U", "B", "B"]`.',
+        },
+      ],
+      takeaway: {
+        en: 'Shift right = loop backward (`-1`). Shift left = loop forward (`+1`).',
+        ar: 'إزاحة لليمين = لوب عكسي (`-1`). إزاحة لليسار = لوب أمامي (`+1`).',
+      },
+    },
+  },
+  {
+    id: 't1-q10',
+    track: 'python-ds',
+    moduleId: 'ds-stack',
+    category: 'tracing',
+    difficulty: 'Core',
+    prompt: {
+      en: 'Using the Browser Back Button Array Stack (Slide 9), trace these calls starting from an empty stack:\n`push("Home")`, `push("News")`, `push("Sports")`, `peek()`, `pop()`, `push("Weather")`, `pop()`.\nWhat does `peek()` return at the very end?',
+      ar: 'باستخدام Array Stack لزر الرجوع في المتصفح (شريحة 9)، تتبع العمليات التالية من مكدس فارغ:\n`push("Home")`, `push("News")`, `push("Sports")`, `peek()`, `pop()`, `push("Weather")`, `pop()`.\nماذا ترجّع `peek()` في النهاية؟',
+    },
+    options: [
+      {
+        id: 'a',
+        label: '`"Home"`',
+        whyWrong: {
+          en: '`"Home"` is at the bottom of the stack (FIFO would return it, not LIFO).',
+          ar: '`"Home"` في قاع المكدس مش في القمة.',
+        },
+      },
+      {
+        id: 'b',
+        label: '`"News"`',
+      },
+      {
+        id: 'c',
+        label: '`"Sports"`',
+        whyWrong: {
+          en: '`"Sports"` was removed by the first `pop()`.',
+          ar: '`"Sports"` اتحذفت بأول `pop()`.',
+        },
+      },
+      {
+        id: 'd',
+        label: '`"Weather"`',
+        whyWrong: {
+          en: '`"Weather"` was pushed and then immediately removed by the second `pop()`.',
+          ar: '`"Weather"` اتضافت وبعدها اتحذفت فوراً بتاني `pop()`.',
+        },
+      },
+    ],
+    correctOptionId: 'b',
+    hint: {
+      en: 'Remember `peek()` does NOT remove anything, while `pop()` removes the top element.',
+      ar: 'افتكر إن `peek()` مش بتحذف حاجة، أما `pop()` فبتحذف عنصر القمة.',
+    },
+    modelAnswer: {
+      coreConcept: {
+        en: 'Stack follows LIFO: `peek()` only reads `stack[-1]` without mutating the stack, while `pop()` removes `stack[-1]`.',
+        ar: 'المكدس يتبع LIFO: دالة `peek()` تقرأ القمة بدون حذف، و `pop()` تحذف القمة.',
+      },
+      walkthrough: [
+        {
+          en: 'After 3 pushes: `["Home", "News", "Sports"]`. `peek()` returns `"Sports"` (stack unchanged).',
+          ar: 'بعد 3 إضافات: `["Home", "News", "Sports"]`. ودالة `peek()` لا تغير المكدس.',
+        },
+        {
+          en: '`pop()` removes `"Sports"` -> `["Home", "News"]`. `push("Weather")` -> `["Home", "News", "Weather"]`. `pop()` removes `"Weather"` -> `["Home", "News"]`. Final `peek()` = `"News"`.',
+          ar: 'بعد `pop` ثم `push("Weather")` ثم `pop` يتبقى `["Home", "News"]` فتكون القمة `"News"`.',
+        },
+      ],
+      takeaway: {
+        en: '`peek()` never changes stack size; only `push()` and `pop()` do.',
+        ar: '`peek()` لا تغيّر حجم المكدس أبداً؛ فقط `push()` و `pop()`.',
+      },
+    },
+  },
+  {
+    id: 't1-q11',
+    track: 'python-ds',
+    moduleId: 'ds-stack',
+    category: 'bug-hunt',
+    difficulty: 'Tricky',
+    prompt: {
+      en: 'In the Drawing App Linked-List Stack (Slide 11), `head` currently holds `"draw circle" -> "draw line" -> None`. A student calls this buggy `pop()` function — what happens?',
+      ar: 'في تطبيق الرسم باستخدام Linked-List Stack (شريحة 11)، `head` فيها `"draw circle" -> "draw line" -> None`. لو طالب استدعى دالة `pop()` الخاطئة دي، إيه اللي هيحصل؟',
+    },
+    codeSnippet: `def pop():
+    global head
+    if head is None:
+        return None
+    head = head["next"]
+    return head["value"]`,
+    codeLanguage: 'python',
+    options: [
+      {
+        id: 'a',
+        label: 'Returns `"draw circle"` cleanly',
+        whyWrong: {
+          en: '`head` was moved to `"draw line"` BEFORE reading `head["value"]`!',
+          ar: 'تم تحريك `head` إلى `"draw line"` قبل قراءة `head["value"]`!',
+        },
+      },
+      {
+        id: 'b',
+        label: 'Returns `"draw line"` (wrong item!) and crashes with `TypeError` when popping the last node',
+      },
+      {
+        id: 'c',
+        label: 'Creates an infinite loop',
+        whyWrong: {
+          en: 'There is no loop or self-referencing pointer here; it just reads the wrong node (or `None`).',
+          ar: 'مفيش لوب هنا؛ الكود بس بيقرأ العقدة الغلط (أو `None`).',
+        },
+      },
+      {
+        id: 'd',
+        label: 'Leaves `"draw circle"` at `head` without removing it',
+        whyWrong: {
+          en: '`head = head["next"]` DOES remove `"draw circle"`, it just returns the wrong value.',
+          ar: 'السطر `head = head["next"]` فعلاً حذف `"draw circle"` لكنه رجّع قيمة غلط.',
+        },
+      },
+    ],
+    correctOptionId: 'b',
+    hint: {
+      en: 'Check which node `head` points to AFTER `head = head["next"]` — and what happens when only 1 node is left!',
+      ar: 'شوف `head` بيشاور على إيه بعد `head = head["next"]` — وإيه هيحصل لما تكون فاضلة عقدة واحدة بس!',
+    },
+    modelAnswer: {
+      coreConcept: {
+        en: 'Always save `removed = head["value"]` BEFORE advancing `head = head["next"]`.',
+        ar: 'احفظ القيمة `removed = head["value"]` دايماً قبل تحريك `head = head["next"]`.',
+      },
+      walkthrough: [
+        {
+          en: 'Moving `head` first makes `head` point to `"draw line"`, so `return head["value"]` returns `"draw line"` instead of the popped `"draw circle"`.',
+          ar: 'تحريك `head` الأول بيخلّيه يرجّع `"draw line"` بدل `"draw circle"` اللي اتحذفت.',
+        },
+        {
+          en: 'Even worse: on a 1-node stack, `head = head["next"]` sets `head = None`, so `head["value"]` crashes with `TypeError: NoneType object is not subscriptable`!',
+          ar: 'والأسوأ: لو فيه عقدة واحدة بس، `head` هيبقى `None` و `head["value"]` هيعمل `TypeError`!',
+        },
+      ],
+      takeaway: {
+        en: 'Correct order: `removed = head["value"]` → `head = head["next"]` → `return removed`.',
+        ar: 'الترتيب الصحيح: احفظ `removed` الأول ← حرّك `head` ← رجّع `removed`.',
+      },
+    },
+  },
+  {
+    id: 't1-q12',
+    track: 'python-ds',
+    moduleId: 'ds-stack',
+    category: 'scenario',
+    difficulty: 'Applied',
+    prompt: {
+      en: 'To achieve **`O(1)`** time for both `push()` and `pop()`, which end should be used as the **Top** in an **Array Stack** vs. a **Singly Linked List Stack**?',
+      ar: 'لتحقيق وقت **`O(1)`** لكل من `push()` و `pop()`، أي طرف لازم نستخدمه كقمة (**Top**) في **Array Stack** مقابل **Singly Linked List Stack**؟',
+    },
+    options: [
+      {
+        id: 'a',
+        label: 'Array Stack: **Beginning (index 0)** · Linked List Stack: **End (tail)**',
+        whyWrong: {
+          en: 'That is the exact worst choice for BOTH! Array index 0 shifts in `O(n)`, and SLL tail pop walks in `O(n)`.',
+          ar: 'ده أسوأ اختيار للاتنين! بداية المصفوفة بتعمل إزاحة `O(n)` وآخر SLL بيحتاج مرور `O(n)`.',
+        },
+      },
+      {
+        id: 'b',
+        label: 'Array Stack: **End (`stack[-1]`)** · Linked List Stack: **Beginning (`head`)**',
+      },
+      {
+        id: 'c',
+        label: 'Both should use the **End**',
+        whyWrong: {
+          en: 'In a Singly Linked List, popping from the end requires finding the second-to-last node (`O(n)`).',
+          ar: 'في SLL الحذف من الآخر بيحتاج إيجاد العقدة قبل الأخيرة في `O(n)`.',
+        },
+      },
+      {
+        id: 'd',
+        label: 'Both should use the **Beginning**',
+        whyWrong: {
+          en: 'In an Array/Python list, `insert(0, x)` and `pop(0)` shift all `n` elements (`O(n)`).',
+          ar: 'في المصفوفة `insert(0, x)` و `pop(0)` بيزيحوا كل العناصر في `O(n)`.',
+        },
+      },
+    ],
+    correctOptionId: 'b',
+    hint: {
+      en: 'Think about what is expensive in each structure: shifting in arrays vs. finding the predecessor of tail in SLL.',
+      ar: 'فكّر إيه اللي مكلف في كل هيكل: الإزاحة في المصفوفة مقابل إيجاد ما قبل الآخر في SLL.',
+    },
+    modelAnswer: {
+      coreConcept: {
+        en: 'Array Stack uses the **end** (`append`/`pop`) to avoid shifting; Linked List Stack uses **`head`** (beginning) to avoid traversal.',
+        ar: 'Array Stack يستخدم **النهاية** لتجنب الإزاحة؛ و Linked List Stack يستخدم **البداية (`head`)** لتجنب المرور.',
+      },
+      walkthrough: [
+        {
+          en: 'Array: `append()` and `pop()` at index `n - 1` touch zero other slots (`O(1)` amortized).',
+          ar: 'المصفوفة: `append()` و `pop()` في الآخر بدون إزاحة (`O(1)`).',
+        },
+        {
+          en: 'SLL: inserting and deleting at `head` only update 1–2 references (`O(1)` worst-case).',
+          ar: 'القائمة المرتبطة: الإضافة والحذف عند `head` بتعديل مؤشر واحد فقط (`O(1)`).',
+        },
+      ],
+      takeaway: {
+        en: 'Classic exam cross-DS trap: Array Stack top = **end**, Linked-List Stack top = **`head`**!',
+        ar: 'فخ امتحان شهير: قمة Array Stack = **النهاية**، وقمة Linked-List Stack = **البداية (`head`)**!',
+      },
+    },
+  },
 ];

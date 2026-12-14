@@ -12,6 +12,12 @@ import {
   X,
   Code2,
   Sparkles,
+  BookOpen,
+  AlertTriangle,
+  GitCompareArrows,
+  Gauge,
+  Compass,
+  ListChecks,
 } from 'lucide-react';
 import { CaseStudy, Lang } from '../types';
 import { RichText } from './RichText';
@@ -42,6 +48,7 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
   initialCaseId,
 }) => {
   const [activeId, setActiveId] = useState<string>(initialCaseId || caseStudies[0]?.id || '');
+  const [labMode, setLabMode] = useState<'walkthrough' | 'practice'>('walkthrough');
   const [deckFilter, setDeckFilter] = useState<string>('all');
   const [running, setRunning] = useState(false);
   const [pyStatus, setPyStatus] = useState<string | null>(null);
@@ -62,7 +69,12 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
     }
   }, [initialCaseId, caseStudies]);
 
-  const decks = Array.from(new Set(caseStudies.map((c) => c.deckSource)));
+  const moduleFilters: { id: string; label: { en: string; ar: string } }[] = [
+    { id: 'ds-arrays', label: { en: 'Arrays & Dynamic', ar: 'Arrays والديناميكية' } },
+    { id: 'ds-sll', label: { en: 'Singly LL', ar: 'Singly LL' } },
+    { id: 'ds-dll', label: { en: 'Doubly LL', ar: 'Doubly LL' } },
+    { id: 'ds-stack', label: { en: 'Stack (LIFO)', ar: 'Stack (المكدس)' } },
+  ];
   const visibleCases =
     deckFilter === 'all'
       ? caseStudies
@@ -70,7 +82,7 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
       ? caseStudies.filter((c) => c.sourceKind === 'official')
       : deckFilter === 'extra'
       ? caseStudies.filter((c) => c.sourceKind === 'extra')
-      : caseStudies.filter((c) => c.deckSource === deckFilter);
+      : caseStudies.filter((c) => c.moduleId === deckFilter);
 
   const activeCase = visibleCases.find((c) => c.id === activeId) || visibleCases[0] || caseStudies[0];
   activeIdRef.current = activeCase?.id || '';
@@ -194,20 +206,24 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
               {lang === 'ar' ? 'تدريب إضافي' : 'Extra Practice'} (
               {caseStudies.filter((c) => c.sourceKind === 'extra').length})
             </button>
-            {decks.map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setDeckFilter(d)}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                  deckFilter === d
-                    ? 'bg-cyan-500 text-slate-950'
-                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-                }`}
-              >
-                {d}
-              </button>
-            ))}
+            {moduleFilters.map((mf) => {
+              const count = caseStudies.filter((c) => c.moduleId === mf.id).length;
+              if (count === 0) return null;
+              return (
+                <button
+                  key={mf.id}
+                  type="button"
+                  onClick={() => setDeckFilter(mf.id)}
+                  className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                    deckFilter === mf.id
+                      ? 'bg-cyan-500 text-slate-950'
+                      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                  }`}
+                >
+                  {mf.label[lang]} ({count})
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -270,9 +286,45 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
         </div>
       </div>
 
-      {/* Right Interactive Python Workspace */}
+      {/* Right Interactive Workspace (Walkthrough Mode vs Coding Practice Mode) */}
       <div className="space-y-4 lg:col-span-8">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900/70">
+          {/* Mode Toggle Bar */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-3.5 dark:border-slate-800">
+            <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800/80">
+              <button
+                type="button"
+                onClick={() => setLabMode('walkthrough')}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+                  labMode === 'walkthrough'
+                    ? 'bg-cyan-500 text-slate-950 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                {lang === 'ar' ? 'وضع الشرح والمراجعة (بدون كود)' : 'Walkthrough Mode (No Code)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setLabMode('practice')}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+                  labMode === 'practice'
+                    ? 'bg-indigo-500 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                }`}
+              >
+                <Code2 className="h-3.5 w-3.5" />
+                {lang === 'ar' ? 'وضع التدريب والكتابة' : 'Coding Practice Mode'}
+              </button>
+            </div>
+            {isSolved && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-500">
+                <CheckCircle2 className="h-4 w-4" />
+                {lang === 'ar' ? 'جميع الاختبارات ناجحة' : 'All Tests Passed'}
+              </span>
+            )}
+          </div>
+
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <span className="rounded-full bg-cyan-500/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-cyan-600 dark:text-cyan-400">
@@ -287,12 +339,6 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
                 {activeCase.title[lang]}
               </h3>
             </div>
-            {isSolved && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-500">
-                <CheckCircle2 className="h-4 w-4" />
-                {lang === 'ar' ? 'جميع الاختبارات ناجحة' : 'All Tests Passed'}
-              </span>
-            )}
           </div>
 
           <p
@@ -321,7 +367,224 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
             </ul>
           </div>
 
-          {/* Hints */}
+          {labMode === 'walkthrough' ? (
+            <div className="space-y-4">
+              {/* Why This Data Structure Fits */}
+              {activeCase.guide?.whyThisDs && (
+                <div
+                  dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                  className={`rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-4 ${
+                    lang === 'ar' ? 'font-arabic text-right' : 'text-left'
+                  }`}
+                >
+                  <div className="mb-1.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                    <Compass className="h-4 w-4" />
+                    {lang === 'ar' ? 'لماذا هذا الهيكل تحديداً؟' : 'Why This Data Structure Fits'}
+                  </div>
+                  <p className="text-sm text-slate-800 dark:text-slate-200">
+                    <RichText text={activeCase.guide.whyThisDs[lang]} lang={lang} />
+                  </p>
+                </div>
+              )}
+
+              {/* Step-by-Step Dry Run / Trace */}
+              {activeCase.guide?.dryRun && activeCase.guide.dryRun.length > 0 && (
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+                  <div
+                    dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                    className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400"
+                  >
+                    <ListChecks className="h-4 w-4" />
+                    {lang === 'ar' ? 'تتبع التنفيذ خطوة بخطوة (Dry Run)' : 'Step-by-Step Dry Run / Trace'}
+                  </div>
+                  <div className="space-y-2.5">
+                    {activeCase.guide.dryRun.map((dr, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-lg border border-slate-200/80 bg-white p-3 dark:border-slate-800 dark:bg-slate-900/70"
+                      >
+                        <div
+                          dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                          className={`mb-1.5 flex items-start gap-2 text-xs text-slate-800 dark:text-slate-200 ${
+                            lang === 'ar' ? 'font-arabic text-right' : 'text-left'
+                          }`}
+                        >
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 font-mono text-[11px] font-bold text-indigo-600 dark:text-indigo-300">
+                            {idx + 1}
+                          </span>
+                          <RichText text={dr.step[lang]} lang={lang} />
+                        </div>
+                        <div
+                          dir="ltr"
+                          className="overflow-x-auto rounded-md bg-slate-950 px-3 py-1.5 font-mono text-[11px] text-emerald-300"
+                        >
+                          {dr.state}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Model Solution Code */}
+              <div>
+                <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="mb-1.5 flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    {lang === 'ar' ? 'الحل النموذجي الكامل (بنفس أسلوب المحاضرة)' : 'Model Solution (Deck Style)'}
+                  </span>
+                </div>
+                <CodeBlock
+                  rawCode={activeCase.modelAnswerCode}
+                  language="python"
+                  lang={lang}
+                  title="Model Solution"
+                />
+                {activeCase.styleNote && (
+                  <div
+                    dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                    className="mt-2.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-3 text-xs text-cyan-900 dark:text-cyan-200"
+                  >
+                    <RichText text={activeCase.styleNote[lang]} lang={lang} />
+                  </div>
+                )}
+              </div>
+
+              {/* Line-by-Line Walkthrough */}
+              <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="space-y-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  {lang === 'ar' ? 'شرح منطق الحل بالتفصيل' : 'Solution Logic Walkthrough'}
+                </h4>
+                {activeCase.modelWalkthrough.map((step, i) => (
+                  <div
+                    key={i}
+                    className={`flex items-start gap-2.5 rounded-lg bg-slate-100 p-3 text-sm text-slate-800 dark:bg-slate-800/70 dark:text-slate-200 ${
+                      lang === 'ar' ? 'font-arabic text-right' : 'text-left'
+                    }`}
+                  >
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 font-mono text-xs font-bold text-cyan-600 dark:text-cyan-300">
+                      {i + 1}
+                    </span>
+                    <RichText text={step[lang]} lang={lang} />
+                  </div>
+                ))}
+              </div>
+
+              {/* Time & Space Complexity */}
+              {activeCase.guide?.complexity && (
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
+                  <div
+                    dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                    className="mb-2 flex flex-wrap items-center justify-between gap-2"
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                      <Gauge className="h-4 w-4" />
+                      {lang === 'ar' ? 'التعقيد الزمني والمكاني' : 'Time & Space Complexity'}
+                    </span>
+                    <div className="flex flex-wrap gap-2 font-mono text-xs" dir="ltr">
+                      <span className="rounded-md bg-emerald-500/15 px-2.5 py-0.5 font-bold text-emerald-700 dark:text-emerald-300">
+                        Time: {activeCase.guide.complexity.time}
+                      </span>
+                      <span className="rounded-md bg-slate-200 px-2.5 py-0.5 font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        Space: {activeCase.guide.complexity.space}
+                      </span>
+                    </div>
+                  </div>
+                  <p
+                    dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                    className={`text-xs text-slate-700 dark:text-slate-300 ${
+                      lang === 'ar' ? 'font-arabic text-right' : 'text-left'
+                    }`}
+                  >
+                    <RichText text={activeCase.guide.complexity.note[lang]} lang={lang} />
+                  </p>
+                </div>
+              )}
+
+              {/* Common Practical Exam Traps */}
+              {activeCase.guide?.practicalTraps && activeCase.guide.practicalTraps.length > 0 && (
+                <div className="rounded-xl border border-amber-500/35 bg-amber-500/5 p-4">
+                  <div
+                    dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                    className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400"
+                  >
+                    <AlertTriangle className="h-4 w-4" />
+                    {lang === 'ar' ? 'أفخاخ الامتحان العملي الشائعة' : 'Common Practical Exam Traps'}
+                  </div>
+                  <div className="space-y-2.5">
+                    {activeCase.guide.practicalTraps.map((trap, idx) => (
+                      <div
+                        key={idx}
+                        dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                        className={`rounded-lg border border-amber-500/20 bg-white/80 p-3 text-xs dark:bg-slate-900/70 ${
+                          lang === 'ar' ? 'font-arabic text-right' : 'text-left'
+                        }`}
+                      >
+                        <div className="mb-1 font-bold text-amber-700 dark:text-amber-300">
+                          <RichText text={trap.title[lang]} lang={lang} />
+                        </div>
+                        <div className="text-slate-700 dark:text-slate-300">
+                          <RichText text={trap.detail[lang]} lang={lang} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Conditional Cross-DS Comparison — ONLY rendered when genuine overlap exists */}
+              {activeCase.guide?.crossDsComparison && (
+                <div className="rounded-xl border border-violet-500/35 bg-violet-500/5 p-4">
+                  <div
+                    dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                    className="mb-2 flex items-center gap-2 text-xs font-bold text-violet-600 dark:text-violet-400"
+                  >
+                    <GitCompareArrows className="h-4 w-4 shrink-0" />
+                    <span>
+                      {lang === 'ar' ? 'لا تخلط بينهما: ' : "Don't Mix Them Up: "}
+                      <RichText text={activeCase.guide.crossDsComparison.comparedWith[lang]} lang={lang} />
+                    </span>
+                  </div>
+                  <div
+                    dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                    className={`grid gap-2.5 sm:grid-cols-2 ${
+                      lang === 'ar' ? 'font-arabic text-right' : 'text-left'
+                    }`}
+                  >
+                    <div className="rounded-lg border border-violet-500/20 bg-white/80 p-3 text-xs dark:bg-slate-900/70">
+                      <div className="mb-1 font-bold text-violet-700 dark:text-violet-300">
+                        {lang === 'ar' ? 'وجه التشابه (سبب الخلط)' : 'Why Students Mix Them Up'}
+                      </div>
+                      <div className="text-slate-700 dark:text-slate-300">
+                        <RichText text={activeCase.guide.crossDsComparison.similarity[lang]} lang={lang} />
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-emerald-500/25 bg-white/80 p-3 text-xs dark:bg-slate-900/70">
+                      <div className="mb-1 font-bold text-emerald-700 dark:text-emerald-300">
+                        {lang === 'ar' ? 'الفرق الحاسم في الامتحان' : 'Key Exam Difference'}
+                      </div>
+                      <div className="text-slate-700 dark:text-slate-300">
+                        <RichText text={activeCase.guide.crossDsComparison.difference[lang]} lang={lang} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Quick CTA to try coding */}
+              <div className="flex justify-end pt-1">
+                <button
+                  type="button"
+                  onClick={() => setLabMode('practice')}
+                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-500"
+                >
+                  <Code2 className="h-4 w-4" />
+                  {lang === 'ar' ? 'جرّب تكتب الحل بنفسك في المحرر' : 'Practice This Case in the Code Editor'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* Hints */}
           <div className="mb-4 flex flex-wrap items-center gap-2">
             {activeCase.hints.length > 0 && hintCount < activeCase.hints.length && (
               <button
@@ -485,6 +748,8 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
                 </div>
               ))}
             </div>
+          )}
+            </>
           )}
         </div>
       </div>

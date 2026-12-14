@@ -275,7 +275,7 @@ export const TRACK1_MODULES: StudyModule[] = [
       en: 'Contiguous memory, 0-based indexing, Python Array vs. List, shifting cost O(n), and all deck operations',
       ar: 'الذاكرة المتجاورة، الفهرسة من صفر، الفرق بين Array و List في بايثون، وتكلفة الإزاحة O(n)',
     },
-    deckSource: 'Data Structure Arrays.pptx (8 Slides)',
+    deckSource: 'Data Structure Arrays.pptx (8 Slides) + dynamic_array.py',
     sections: [
       {
         id: 'arrays-memory',
@@ -321,9 +321,107 @@ export const TRACK1_MODULES: StudyModule[] = [
             },
             wrongCode: 'nums = [10, 20, 30, 40, 50]\nnums.remove(2)  # ValueError! 2 is not in list',
             rightCode: 'nums = [10, 20, 30, 40, 50]\nnums.pop(2)     # Removes index 2 (value 30)\nnums.pop()      # Removes last element (50)',
+              explanation: {
+                en: '`remove(x)` searches for the **value** `x` (raises `ValueError` if missing), whereas `pop(i)` deletes by **index** `i` (defaulting to the last element when called as `pop()`).',
+                ar: 'دالة `remove(x)` بتدور على **القيمة** `x`، أما `pop(i)` فبتحذف حسب **الموقع (index)**، ولو ناديتها فاضية `pop()` بتمسح آخر عنصر.',
+              },
+            },
+          ],
+        },
+      {
+        id: 'arrays-dynamic',
+        deckRef: 'dynamic_array.py (5 Examples)',
+        title: {
+          en: 'Dynamic Arrays, Capacity Doubling & Manual Shifting',
+          ar: 'المصفوفات الديناميكية، تضاعف السعة (Resizing)، والإزاحة اليدوية',
+        },
+        summary: {
+          en: 'How dynamic arrays grow behind the scenes (`capacity *= 2` + `O(n)` copy), manual right/left shifting for middle insert/delete, and all 5 section examples (`Music Playlist`, `SocialMediaFeed`, `Task Priority`, `Recent Documents`, `ScoreRecorder`).',
+          ar: 'كيف تكبر المصفوفة الديناميكية خلف الكواليس (`capacity *= 2` مع نسخ `O(n)`)، الإزاحة اليدوية لليمين واليسار عند الإدراج والحذف في المنتصف، وأمثلة ملف `dynamic_array.py` الخمسة.',
+        },
+        deepWalkthrough: [
+          {
+            en: '**Fixed vs. Dynamic Array (Examples #1 & #2)**: A fixed array like a CD **Music Playlist** (`playlist[2]`) has a fixed number of slots for instant `O(1)` access and in-place replacement (`playlist[1] = "New Song X"`). A **Dynamic Array** like a **Social Media Feed** (`SocialMediaFeed`) starts with a small `capacity` (e.g., `1` or `3`) and **doubles capacity** (`capacity *= 2`) whenever `size == capacity`.',
+            ar: '**المصفوفة الثابتة مقابل الديناميكية (أمثلة 1 و 2)**: المصفوفة الثابتة زي **قائمة أغاني CD** حجمها ثابت وبتديك وصول فوري `O(1)`. أما **المصفوفة الديناميكية** زي **Social Media Feed** فتبدأ بسعة صغيرة (`capacity`) وتضاعفها (`capacity *= 2`) كل ما تمتلي (`size == capacity`).',
+          },
+          {
+            en: '**Why `append()` is `O(1)` Amortized (Example #5 — `ScoreRecorder`)**: Most appends simply write into the next free `[None]` slot in **`O(1)`**. Only when `self.n == self.capacity` does `expand()` allocate a new array of size `old_cap * 2` and copy all `n` elements in **`O(n)`**. Because doubling happens rarely (after 3, 6, 12, 24... inserts), the average cost per append stays **`O(1)` amortized**.',
+            ar: '**ليه `append()` تكلفتها `O(1)` بالمتوسط (مثال 5 — `ScoreRecorder`)**: أغلب الإضافات بتكتب مباشرة في أول خانة `None` فاضية في **`O(1)`**. فقط لما `self.n == self.capacity` بتشتغل `expand()` وتحجز مصفوفة ضعف الحجم وتنسخ كل العناصر في **`O(n)`** — ولأن التوسيع نادر، المتوسط بيفضل **`O(1)` amortized**.',
+          },
+          {
+            en: '**Manual Shifting & Reverse Traversal (Examples #3 & #4)**: To insert at `index` without built-in `.insert()`, extend by one `None` slot and shift elements **right from the end backward** (`range(len(arr) - 2, index - 1, -1)`). To delete at `index`, shift elements **left from `index` forward** (`range(index, len(arr) - 1)`) and `pop()` the trailing duplicate. For **Recent Documents**, appending newest files at the end (`O(1)`) and traversing with `reversed(recent_docs)` shows newest-first without shifting.',
+            ar: '**الإزاحة اليدوية والمرور العكسي (أمثلة 3 و 4)**: للإدراج في `index` يدوياً بدون `.insert()`، بنزود خانة `None` ونزيح العناصر **لليمين من الآخر للـ index** (`range(len(arr) - 2, index - 1, -1)`). وللحذف، بنزيح **لليسار من الـ index للآخر** ثم نعمل `pop()` لآخر عنصر مكرر. وفي **Recent Documents** الإضافة في الآخر `O(1)` والعرض بـ `reversed()` بيعرض الأحدث أولاً بدون أي إزاحة.',
+          },
+        ],
+        analogy: {
+          en: 'A Dynamic Array is like **moving to a bigger apartment with double the rooms** only when every room is full: moving boxes takes effort (`O(n)`), but once you move in, welcoming new guests into the empty rooms is effortless (`O(1)`).',
+          ar: 'المصفوفة الديناميكية زي **النقل لشقة ضعف المساحة** فقط لما كل الأوض تتملي: نقل العفش بياخد وقت (`O(n)`)، لكن بعد ما تنقل، استقبال ضيوف جدد في الأوض الفاضية بيكون فوري (`O(1)`).',
+        },
+        visualizerId: 'dynamic-array-ops',
+        codeLanguage: 'python',
+        annotatedCode: [
+          {
+            code: 'class ScoreRecorder:',
+            highlight: 'cyan',
+            note: {
+              en: 'From `dynamic_array.py` Example #5: simulates how Python lists resize under the hood.',
+              ar: 'من مثال #5 في `dynamic_array.py`: يحاكي طريقة توسيع قوائم بايثون داخلياً.',
+            },
+          },
+          { code: '    def __init__(self):' },
+          { code: '        self.n = 0' },
+          { code: '        self.capacity = 3' },
+          { code: '        self.scores = [None] * self.capacity' },
+          { code: '' },
+          { code: '    def record_score(self, points):' },
+          {
+            code: '        if self.n == self.capacity:',
+            highlight: 'amber',
+            note: {
+              en: 'Trigger check: resize ONLY when size reaches capacity.',
+              ar: 'شرط التوسيع: نوسّع فقط لما عدد العناصر يساوي السعة.',
+            },
+          },
+          { code: '            self.expand()' },
+          { code: '        self.scores[self.n] = points' },
+          { code: '        self.n += 1' },
+          { code: '' },
+          { code: '    def expand(self):' },
+          { code: '        new_cap = self.capacity * 2' },
+          { code: '        new_scores = [None] * new_cap' },
+          {
+            code: '        for i in range(self.n):',
+            highlight: 'rose',
+            note: {
+              en: 'The O(n) step: copy every existing score into the new larger array.',
+              ar: 'خطوة الـ O(n): نسخ كل العناصر القديمة للمصفوفة الجديدة الأكبر.',
+            },
+          },
+          { code: '            new_scores[i] = self.scores[i]' },
+          { code: '        self.scores = new_scores' },
+          { code: '        self.capacity = new_cap' },
+        ],
+        keyTable: {
+          headers: ['Dynamic Array Operation', 'Mechanism', 'Time Complexity', 'Section Example'],
+          rows: [
+            ['Append (spare capacity)', 'Write at `arr[n]`, `n += 1`', '`O(1)`', '`SocialMediaFeed`, `ScoreRecorder`'],
+            ['Append (full — `expand()`)', 'Allocate `2 * cap` + copy `n` items', '`O(n)` worst / `O(1)` amortized', '`ScoreRecorder.expand()`'],
+            ['Manual `insert_at(arr, idx, x)`', 'Shift right from end → `idx`', '`O(n)`', 'Priority Task List'],
+            ['Manual `delete_at(arr, idx)`', 'Shift left from `idx` → end + `pop()`', '`O(n)`', 'Priority Task List'],
+            ['Newest-first display', '`for doc in reversed(recent_docs):`', '`O(n)` traversal, `O(1)` add', 'Recent Documents List'],
+          ],
+        },
+        traps: [
+          {
+            title: {
+              en: 'Shifting Forward Instead of Backward During Right-Shift Insert',
+              ar: 'فخ الإزاحة للأمام بدل الخلف عند الإدراج في المنتصف',
+            },
+            wrongCode: 'arr.append(None)\nfor i in range(index, len(arr) - 1):  # WRONG! Overwrites all items with arr[index]!\n    arr[i + 1] = arr[i]',
+            rightCode: 'arr.append(None)\nfor i in range(len(arr) - 2, index - 1, -1):  # RIGHT! Shift right from the end backward\n    arr[i + 1] = arr[i]\narr[index] = item',
             explanation: {
-              en: '`remove(x)` searches for the **value** `x` (raises `ValueError` if missing), whereas `pop(i)` deletes by **index** `i` (defaulting to the last element when called as `pop()`).',
-              ar: 'دالة `remove(x)` بتدور على **القيمة** `x`، أما `pop(i)` فبتحذف حسب **الموقع (index)**، ولو ناديتها فاضية `pop()` بتمسح آخر عنصر.',
+              en: 'When shifting **right** (insertion), loop **backward** (`step = -1`) so you never overwrite uncopied values. When shifting **left** (deletion), loop **forward** (`range(index, len(arr) - 1)`).',
+              ar: 'عند الإزاحة **لليمين** (إدراج) لازم تمشي **بالعكس** (`step = -1`) عشان ماتمسحش القيم اللي لسه ماتنقلتش. وعند الإزاحة **لليسار** (حذف) بتمشي **للأمام** عادي.',
             },
           },
         ],
@@ -628,6 +726,247 @@ export const TRACK1_MODULES: StudyModule[] = [
           { code: '        temp = temp["next"]' },
           { code: '        position += 1' },
           { code: '    return -1  # value not found' },
+        ],
+      },
+    ],
+  },
+
+  /* ===================== DECK 5: STACK DATA STRUCTURE ===================== */
+  {
+    id: 'ds-stack',
+    track: 'python-ds',
+    order: 5,
+    badge: 'Deck 05',
+    title: {
+      en: 'Stack Data Structure (LIFO)',
+      ar: 'المكدس (Stack — آخر من يدخل أول من يخرج)',
+    },
+    subtitle: {
+      en: 'LIFO/FILO principle, Push/Pop/Peek/IsEmpty, Array Stack (Browser Back Button), and Linked List Stack (Drawing App Undo)',
+      ar: 'مبدأ LIFO/FILO، عمليات Push/Pop/Peek/IsEmpty، تنفيذ Stack بالمصفوفة (زر الرجوع في المتصفح) وبالقائمة المرتبطة (التراجع في تطبيق الرسم)',
+    },
+    deckSource: 'Stack Data Structure.pptx (11 Slides)',
+    sections: [
+      {
+        id: 'stack-core',
+        deckRef: 'Slides 1–7',
+        title: {
+          en: 'LIFO Principle, Top Pointer & Core Operations',
+          ar: 'مبدأ LIFO ومؤشر القمة (Top) والعمليات الأساسية',
+        },
+        summary: {
+          en: 'A Stack is a linear data structure where all insertions (`Push`) and deletions (`Pop`) happen at one end only — the **Top** — following **LIFO** (Last In, First Out) / **FILO** (First In, Last Out).',
+          ar: 'المكدس (Stack) هيكل بيانات خطي بتحصل فيه كل عمليات الإضافة (`Push`) والحذف (`Pop`) من طرف واحد فقط هو **القمة (Top)** حسب مبدأ **LIFO** (آخر من يدخل أول من يخرج).',
+        },
+        deepWalkthrough: [
+          {
+            en: '**LIFO vs. FILO (Slides 1–2)**: Both describe the exact same rule from two angles — the **Last** item inserted is the **First** item removed (**LIFO**), which equally means the **First** item inserted is the **Last** item removed (**FILO**).',
+            ar: '**الفرق بين LIFO و FILO (شرائح 1–2)**: الاتنين بيوصفوا نفس القاعدة بالظبط: آخر عنصر دخل هو أول عنصر يخرج (**LIFO**)، وده معناه إن أول عنصر دخل هيكون آخر عنصر يخرج (**FILO**).',
+          },
+          {
+            en: '**Four Core Operations + `isFull` (Slides 3–6)**: `Push(x)` adds `x` to the top; `Pop()` removes and returns the top element; `Peek()` (or `Top`) views the top element **without** removing it; `IsEmpty()` checks whether the stack has zero elements (`top == -1` in fixed array / `len(stack) == 0` in Python list / `head is None` in linked list). For fixed-size arrays (Slide 4), `isFull()` checks `top == size - 1` before pushing.',
+            ar: '**العمليات الأربع الأساسية + `isFull` (شرائح 3–6)**: `Push(x)` بتضيف للقمة؛ `Pop()` بتحذف وترجع عنصر القمة؛ `Peek()` بتشوف القمة **بدون حذف**؛ `IsEmpty()` بتفحص هل المكدس فارغ (`top == -1` أو `len(stack) == 0` أو `head is None`). وفي المصفوفات ثابتة الحجم (شريحة 4) بنفحص `isFull()` لما `top == size - 1`.',
+          },
+        ],
+        analogy: {
+          en: 'Think of a **stack of cafeteria plates**: you always place a clean plate on **top** (`Push`) and take the **top** plate off first (`Pop`). You can glance at the top plate (`Peek`) without lifting it, and trying to grab a plate from an empty counter is **Stack Underflow**.',
+          ar: 'تخيّل **كومة أطباق فوق بعض**: دايماً بتحط الطبق الجديد **فوق** (`Push`) وبتسحب أول طبق **من فوق** (`Pop`). تقدر تبص على الطبق العلوي (`Peek`) من غير ما تشيله، ومحاولة السحب من كومة فاضية هي **Stack Underflow**.',
+        },
+        visualizerId: 'stack-ops',
+        keyTable: {
+          headers: ['Operation', 'What It Does', 'Array Stack', 'Linked List Stack', 'Time'],
+          rows: [
+            ['`Push(x)`', 'Add element to top', '`stack.append(x)`', 'Insert new node at `head`', '`O(1)`'],
+            ['`Pop()`', 'Remove & return top', '`stack.pop()`', 'Remove & advance `head = head["next"]`', '`O(1)`'],
+            ['`Peek()`', 'Read top without removing', '`stack[-1]`', '`head["value"]`', '`O(1)`'],
+            ['`IsEmpty()`', 'Check if stack is empty', '`len(stack) == 0`', '`head is None`', '`O(1)`'],
+            ['`Display()`', 'Print all elements', 'Loop over `stack`', 'Traverse `head -> next`', '`O(n)`'],
+          ],
+        },
+        traps: [
+          {
+            title: {
+              en: 'Popping or Peeking an Empty Stack (Stack Underflow)',
+              ar: 'فخ استدعاء `pop()` أو `peek()` على Stack فارغ (Stack Underflow)',
+            },
+            wrongCode: 'def pop():\n    return stack.pop()  # IndexError: pop from empty list!',
+            rightCode: 'def pop():\n    if len(stack) == 0:\n        print("Stack is empty. Cannot go back.")\n        return None\n    return stack.pop()',
+            explanation: {
+              en: 'Calling `stack.pop()` or `stack[-1]` on an empty list raises `IndexError`, and reading `head["value"]` when `head is None` raises `TypeError`. Always guard with `is_empty()` first!',
+              ar: 'استدعاء `stack.pop()` أو `stack[-1]` على قائمة فاضية بيعمل `IndexError`، وقراءة `head["value"]` لما `head` يكون `None` بيعمل `TypeError`. افحص `is_empty()` دايماً الأول!',
+            },
+          },
+        ],
+      },
+      {
+        id: 'stack-array',
+        deckRef: 'Slides 8–9',
+        title: {
+          en: 'Stack Using Array (Python List) — Browser Back Button',
+          ar: 'تنفيذ Stack باستخدام Array — حالة زر الرجوع في المتصفح',
+        },
+        summary: {
+          en: 'Using a Python list where the **end** of the list (`stack[-1]`) is the **top** of the stack so both `append()` and `pop()` run in `O(1)` with zero shifting.',
+          ar: 'استخدام قائمة بايثون بحيث يكون **آخر** عنصر (`stack[-1]`) هو **قمة المكدس** عشان `append()` و `pop()` يشتغلوا في `O(1)` بدون أي إزاحة.',
+        },
+        deepWalkthrough: [
+          {
+            en: '**4 Steps (Slide 8)**: (1) Create an empty list `stack = []`, (2) **Push** via `stack.append(value)`, (3) **Pop** via `stack.pop()` after checking `len(stack) == 0`, (4) **Display** by iterating over `stack`.',
+            ar: '**4 خطوات (شريحة 8)**: (1) إنشاء قائمة فارغة `stack = []`، (2) **Push** باستخدام `stack.append(value)`، (3) **Pop** باستخدام `stack.pop()` بعد فحص `len(stack) == 0`، (4) **Display** بالمرور على عناصر `stack`.',
+          },
+          {
+            en: '**Case Study — Browser Back Button (Slide 9)**: Every visited URL is pushed onto `stack`. Pressing **Back** pops the most recently visited page (`LIFO`), and `peek()` returns the current top page (`stack[-1]`) without leaving it.',
+            ar: '**حالة عملية — زر الرجوع في المتصفح (شريحة 9)**: كل صفحة تزورها تُضاف بـ `push`. وعند الضغط على **Back** بنعمل `pop` لآخر صفحة زرتها (LIFO)، ودالة `peek()` بترجع الصفحة الحالية (`stack[-1]`) بدون ما تحذفها.',
+          },
+        ],
+        codeLanguage: 'python',
+        annotatedCode: [
+          {
+            code: 'stack = []',
+            highlight: 'cyan',
+            note: {
+              en: 'Slide 9 exact deck style: list end (`index = len - 1`) is the stack top.',
+              ar: 'أسلوب شريحة 9 بالنص: نهاية القائمة هي قمة المكدس.',
+            },
+          },
+          { code: 'def push(value):' },
+          { code: '    stack.append(value)' },
+          { code: '' },
+          { code: 'def pop():' },
+          {
+            code: '    if len(stack) == 0:',
+            highlight: 'amber',
+            note: {
+              en: 'Underflow guard: never call `stack.pop()` when empty.',
+              ar: 'حماية من Stack Underflow قبل الحذف.',
+            },
+          },
+          { code: '        print("Stack is empty. Cannot go back.")' },
+          { code: '        return None' },
+          { code: '    return stack.pop()' },
+          { code: '' },
+          { code: 'def is_empty():' },
+          { code: '    return len(stack) == 0' },
+          { code: '' },
+          { code: 'def peek():' },
+          { code: '    if is_empty():' },
+          { code: '        print("No pages in history")' },
+          { code: '        return None' },
+          {
+            code: '    return stack[-1]',
+            highlight: 'emerald',
+            note: {
+              en: '`stack[-1]` inspects the top page in O(1) without removing it.',
+              ar: '`stack[-1]` يقرأ آخر صفحة في O(1) بدون حذفها.',
+            },
+          },
+          { code: '' },
+          { code: 'def display():' },
+          { code: '    print("Browser History:")' },
+          { code: '    for page in stack:' },
+          { code: '        print(page)' },
+        ],
+        styleNote: {
+          en: 'Never push/pop at index `0` (`stack.insert(0, x)` / `stack.pop(0)`) for an Array Stack — that shifts every element and degrades Stack from `O(1)` to `O(n)`! Always use the **end** (`append` / `pop`) for Array Stack.',
+          ar: 'إوعى تستخدم `insert(0, x)` أو `pop(0)` في Array Stack لأنها بتعمل إزاحة لكل العناصر وتحول الأداء من `O(1)` إلى `O(n)`! استخدم دايماً **نهاية** القائمة (`append` / `pop`).',
+        },
+      },
+      {
+        id: 'stack-linked-list',
+        deckRef: 'Slides 10–11',
+        title: {
+          en: 'Stack Using Linked List — Drawing App Undo',
+          ar: 'تنفيذ Stack باستخدام Linked List — التراجع في تطبيق الرسم',
+        },
+        summary: {
+          en: 'Treating **`head` as the Top** of the stack so both `push()` (insert at beginning) and `pop()` (delete from beginning) run in strict **`O(1)`** with no fixed capacity limit.',
+          ar: 'اعتبار **`head` هو قمة المكدس (Top)** عشان `push()` (إدراج في البداية) و `pop()` (حذف من البداية) يشتغلوا في **`O(1)`** بدون حجم ثابت.',
+        },
+        deepWalkthrough: [
+          {
+            en: '**Why `head` (Beginning) and NOT `tail` (Slide 10)**: In a Singly Linked List, inserting and deleting at `head` both take **`O(1)`** without traversal. If you tried to pop from the tail of an SLL, you would have to walk the entire list (`O(n)`) to find the second-to-last node!',
+            ar: '**ليه بنستخدم `head` (البداية) ومش `tail` (شريحة 10)**: في القائمة المرتبطة الأحادية، الإضافة والحذف من `head` بيتموا في **`O(1)`** بدون أي مرور. لو حاولت تعمل `pop` من الآخر هتضطر تلف على القائمة كلها في `O(n)`!',
+          },
+          {
+            en: '**Case Study — Drawing App Undo (Slide 11)**: Every drawing action (`"draw line"`, `"draw circle"`, `"draw square"`) is pushed as a new node at `head`. Pressing **Undo** pops `head`, returning the last action first (`LIFO`). Notice the deck uses dictionary nodes `{"value": value, "next": None}` with `global head` (you can also write it cleanly with a `Node` + `LinkedStack` class).',
+            ar: '**حالة عملية — التراجع في تطبيق الرسم (شريحة 11)**: كل حركة رسم (`"draw line"`, `"draw circle"`, `"draw square"`) بتتضاف كعقدة جديدة عند `head`. وعند الضغط على **Undo** بنعمل `pop` لـ `head` فترجع آخر حركة أولاً (`LIFO`). لاحظ إن السلايد استخدمت `dict` للعقدة (`{"value": value, "next": None}`) مع `global head`.',
+          },
+        ],
+        codeLanguage: 'python',
+        annotatedCode: [
+          {
+            code: 'def create_node(value):',
+            highlight: 'cyan',
+            note: {
+              en: 'Slide 11 exact deck style: dictionary node holding `value` and `next`.',
+              ar: 'أسلوب شريحة 11 بالنص: عقدة قاموس فيها `value` و `next`.',
+            },
+          },
+          { code: '    return {"value": value, "next": None}' },
+          { code: '' },
+          { code: 'head = None' },
+          { code: '' },
+          { code: 'def push(value):' },
+          { code: '    global head' },
+          { code: '    new_node = create_node(value)' },
+          {
+            code: '    new_node["next"] = head',
+            highlight: 'amber',
+            note: {
+              en: 'CRITICAL order: link `new_node["next"]` to old `head` FIRST!',
+              ar: 'ترتيب حرج: اربط `new_node["next"]` بالـ `head` القديم الأول!',
+            },
+          },
+          { code: '    head = new_node' },
+          { code: '' },
+          { code: 'def pop():' },
+          { code: '    global head' },
+          { code: '    if head is None:' },
+          { code: '        print("Stack is empty")' },
+          { code: '        return None' },
+          {
+            code: '    removed = head["value"]',
+            highlight: 'emerald',
+            note: {
+              en: 'Save top value BEFORE advancing `head = head["next"]`.',
+              ar: 'احفظ القيمة قبل ما تحرّك `head = head["next"]`.',
+            },
+          },
+          { code: '    head = head["next"]' },
+          { code: '    return removed' },
+          { code: '' },
+          { code: 'def is_empty():' },
+          { code: '    return head is None' },
+          { code: '' },
+          { code: 'def peek():' },
+          { code: '    if is_empty():' },
+          { code: '        print("Stack is empty")' },
+          { code: '        return None' },
+          { code: '    return head["value"]' },
+        ],
+        keyTable: {
+          headers: ['Feature', 'Stack Using Array (List)', 'Stack Using Linked List'],
+          rows: [
+            ['Where is `top`?', 'End of array (`stack[-1]`)', 'Beginning of list (`head`)'],
+            ['Memory layout', 'Contiguous memory (may resize `O(n)` occasionally)', 'Non-contiguous nodes (dynamic, no resize)'],
+            ['Memory overhead', 'Low (no `next` pointers)', 'Extra pointer (`next`) per node'],
+            ['Push / Pop time', '`O(1)` amortized (`append`/`pop`)', 'Strict `O(1)` worst-case (at `head`)'],
+            ['Slide Case Study', 'Browser Back Button (Slide 9)', 'Undo Actions in a Drawing App (Slide 11)'],
+          ],
+        },
+        traps: [
+          {
+            title: {
+              en: 'Mixing Up Array Stack (`end`) vs. Linked List Stack (`head`)',
+              ar: 'فخ الخلط بين طرف الإضافة في Array Stack (النهاية) و Linked List Stack (البداية)',
+            },
+            wrongCode: '# Linked List Stack trying to push/pop at the TAIL -> O(n)!\ncurr = head\nwhile curr["next"]:\n    curr = curr["next"]',
+            rightCode: '# Linked List Stack ALWAYS pushes & pops at HEAD -> O(1)!\nnew_node["next"] = head\nhead = new_node',
+            explanation: {
+              en: 'In an **Array Stack**, `top` is at the **end** (`append`/`pop`) to avoid shifting. In a **Linked List Stack**, `top` is at **`head`** (the beginning) to avoid traversing!',
+              ar: 'في **Array Stack** القمة بتكون في **النهاية** عشان نتجنب الإزاحة، أما في **Linked List Stack** فالقمة بتكون عند **`head`** (البداية) عشان نتجنب المرور على القائمة!',
+            },
+          },
         ],
       },
     ],
