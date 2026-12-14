@@ -335,8 +335,11 @@ class Playlist:
         pass
 
     def to_list(self):
-        out, curr = [], self.head
+        out, curr, seen = [], self.head, set()
         while curr:
+            if id(curr) in seen:
+                raise RuntimeError("Cycle / infinite loop detected in linked list!")
+            seen.add(id(curr))
             out.append(curr.data)
             curr = curr.next
         return out
@@ -401,8 +404,11 @@ class Playlist:
         curr.next = new_node
 
     def to_list(self):
-        out, curr = [], self.head
+        out, curr, seen = [], self.head, set()
         while curr:
+            if id(curr) in seen:
+                raise RuntimeError("Cycle / infinite loop detected in linked list!")
+            seen.add(id(curr))
             out.append(curr.data)
             curr = curr.next
         return out`,
@@ -624,8 +630,13 @@ class CourseWaitingLine:
         pass
 
     def to_list(self):
-        out, c = [], self.head
-        while c: out.append(c.data); c = c.next
+        out, c, seen = [], self.head, set()
+        while c:
+            if id(c) in seen:
+                raise RuntimeError("Cycle / infinite loop detected in linked list!")
+            seen.add(id(c))
+            out.append(c.data)
+            c = c.next
         return out
 `,
     hints: [
@@ -699,8 +710,13 @@ class CourseWaitingLine:
         curr.next = None
 
     def to_list(self):
-        out, c = [], self.head
-        while c: out.append(c.data); c = c.next
+        out, c, seen = [], self.head, set()
+        while c:
+            if id(c) in seen:
+                raise RuntimeError("Cycle / infinite loop detected in linked list!")
+            seen.add(id(c))
+            out.append(c.data)
+            c = c.next
         return out`,
     modelWalkthrough: [
       {
@@ -900,8 +916,13 @@ class DoublyLinkedList:
         pass
 
     def to_list(self):
-        out, c = [], self.head
-        while c: out.append(c.data); c = c.next
+        out, c, seen = [], self.head, set()
+        while c:
+            if id(c) in seen:
+                raise RuntimeError("Cycle / infinite loop detected in linked list!")
+            seen.add(id(c))
+            out.append(c.data)
+            c = c.next
         return out
 `,
     hints: [
@@ -955,8 +976,13 @@ class DoublyLinkedList:
             self.head.prev = None
 
     def to_list(self):
-        out, c = [], self.head
-        while c: out.append(c.data); c = c.next
+        out, c, seen = [], self.head, set()
+        while c:
+            if id(c) in seen:
+                raise RuntimeError("Cycle / infinite loop detected in linked list!")
+            seen.add(id(c))
+            out.append(c.data)
+            c = c.next
         return out`,
     modelWalkthrough: [
       {
@@ -1007,15 +1033,21 @@ def pop_back():
     pass
 
 def forward_list():
-    out, temp = [], head
+    out, temp, seen = [], head, set()
     while temp:
+        if id(temp) in seen:
+            raise RuntimeError("Cycle / infinite loop detected in forward traversal!")
+        seen.add(id(temp))
         out.append(temp["data"])
         temp = temp["next"]
     return out
 
 def backward_list():
-    out, temp = [], tail
+    out, temp, seen = [], tail, set()
     while temp:
+        if id(temp) in seen:
+            raise RuntimeError("Cycle / infinite loop detected in backward traversal!")
+        seen.add(id(temp))
         out.append(temp["data"])
         temp = temp["prev"]
     return out
@@ -1094,15 +1126,21 @@ def pop_back():
         tail["next"] = None
 
 def forward_list():
-    out, temp = [], head
+    out, temp, seen = [], head, set()
     while temp:
+        if id(temp) in seen:
+            raise RuntimeError("Cycle / infinite loop detected in forward traversal!")
+        seen.add(id(temp))
         out.append(temp["data"])
         temp = temp["next"]
     return out
 
 def backward_list():
-    out, temp = [], tail
+    out, temp, seen = [], tail, set()
     while temp:
+        if id(temp) in seen:
+            raise RuntimeError("Cycle / infinite loop detected in backward traversal!")
+        seen.add(id(temp))
         out.append(temp["data"])
         temp = temp["prev"]
     return out`,
@@ -1201,44 +1239,59 @@ def search(value):
       ar: 'تصفية درجات الامتحان، إضافة درجات الرأفة، وترتيب الأوائل',
     },
     scenario: {
-      en: 'Exam-Style Extra #1 (same level as Arrays Slides 6–7): Given a list of raw exam scores, write `process_scores(scores, makeup_score)` that: (1) removes any invalid negative scores, (2) adds a `+5` bonus curve to each remaining score (capped at `100`), (3) inserts `makeup_score` in the middle (`len // 2`), and (4) returns the list sorted **descending** (highest first).',
-      ar: 'تدريب إضافي #1 (بنفس مستوى شرائح 6–7): اكتب دالة `process_scores(scores, makeup_score)` تحذف الدرجات السالبة غير الصالحة، وتضيف 5 درجات رأفة بحد أقصى 100، وتدرج `makeup_score` في المنتصف، وترجع القائمة مرتبة تنازلياً.',
+      en: 'Exam-Style Extra #1 (same level as Arrays Slides 6–7): Write two functions: (1) `prepare_scores(scores, makeup_score)` that filters out negative scores, adds `+5` capped at `100`, and inserts `makeup_score` in the middle (`len // 2`) WITHOUT sorting yet; and (2) `process_scores(scores, makeup_score)` that calls `prepare_scores` and returns the final list sorted **descending**.',
+      ar: 'تدريب إضافي #1 (بنفس مستوى شرائح 6–7): اكتب دالتين: (1) `prepare_scores(scores, makeup_score)` تحذف الدرجات السالبة، وتضيف `+5` بحد أقصى `100`، وتدرج `makeup_score` في المنتصف (`len // 2`) قبل الترتيب؛ و(2) `process_scores(scores, makeup_score)` تستدعيها وترجع القائمة مرتبة **تنازلياً**.',
     },
     requirements: [
       {
-        en: 'Filter out scores `< 0`, add `min(s + 5, 100)`, insert `makeup_score` at `len // 2`, sort descending.',
-        ar: 'احذف الأقل من `0`، أضف `+5` بحد أقصى `100`، أدرج `makeup_score` في المنتصف، ورتّب تنازلياً.',
+        en: '`prepare_scores(scores, makeup_score)`: keep `s >= 0`, curve via `min(s + 5, 100)`, then insert `makeup_score` at `len(clean) // 2` and return `clean`.',
+        ar: '`prepare_scores(scores, makeup_score)`: احتفظ بـ `s >= 0`، أضف `+5` بحد أقصى `100`، ثم أدرج `makeup_score` عند `len(clean) // 2` وارجع القائمة.',
+      },
+      {
+        en: '`process_scores(scores, makeup_score)`: return `sorted(prepare_scores(scores, makeup_score), reverse=True)`.',
+        ar: '`process_scores(scores, makeup_score)`: ارجع `sorted(prepare_scores(scores, makeup_score), reverse=True)`.',
       },
     ],
-    starterCode: `def process_scores(scores, makeup_score):
+    starterCode: `def prepare_scores(scores, makeup_score):
+    pass
+
+def process_scores(scores, makeup_score):
     pass
 `,
     hints: [
       {
-        en: 'Use `[min(s + 5, 100) for s in scores if s >= 0]`, then `.insert(len(clean) // 2, makeup_score)`, then `sorted(..., reverse=True)`.',
-        ar: 'اعمل قائمة نظيفة بالدرجات الموجبة مع `min(s + 5, 100)` ثم `insert` في المنتصف ثم `sorted(..., reverse=True)`.',
+        en: 'In `prepare_scores`: build `clean = [min(s + 5, 100) for s in scores if s >= 0]`, then `clean.insert(len(clean) // 2, makeup_score)` and `return clean`.',
+        ar: 'في `prepare_scores`: اعمل `clean = [min(s + 5, 100) for s in scores if s >= 0]` ثم `clean.insert(len(clean) // 2, makeup_score)` وارجعها.',
       },
     ],
     tests: [
       {
-        name: 'Normal Case with negative score & cap at 100',
-        description: { en: '[-10, 70, 98, 85] + makeup 80 -> [100, 90, 80, 75]', ar: 'اختبار شامل للفلترة والرأفة والترتيب' },
+        name: 'Middle Insertion Verified Before Sorting',
+        description: { en: 'prepare_scores([-10, 70, 98, 85], 80) == [75, 80, 100, 90]', ar: 'التأكد من إدراج الدرجة في المنتصف قبل الترتيب' },
+        testCode: `assert prepare_scores([-10, 70, 98, 85], 80) == [75, 80, 100, 90]`,
+      },
+      {
+        name: 'Final Descending Leaderboard',
+        description: { en: '[-10, 70, 98, 85] + makeup 80 -> [100, 90, 80, 75]', ar: 'اختبار الترتيب التنازلي النهائي' },
         testCode: `assert process_scores([-10, 70, 98, 85], 80) == [100, 90, 80, 75]`,
       },
       {
         name: 'Edge Case: All scores invalid/empty',
-        description: { en: 'Returns [makeup_score]', ar: 'يرجع [makeup_score]' },
-        testCode: `assert process_scores([-5, -1], 60) == [60]`,
+        description: { en: 'Both prepare_scores and process_scores return [makeup_score]', ar: 'يرجع [makeup_score] لو القائمة فاضية بعد الفلترة' },
+        testCode: `assert prepare_scores([-5, -1], 60) == [60]\nassert process_scores([-5, -1], 60) == [60]`,
       },
     ],
-    modelAnswerCode: `def process_scores(scores, makeup_score):
+    modelAnswerCode: `def prepare_scores(scores, makeup_score):
     clean = [min(s + 5, 100) for s in scores if s >= 0]
     clean.insert(len(clean) // 2, makeup_score)
-    return sorted(clean, reverse=True)`,
+    return clean
+
+def process_scores(scores, makeup_score):
+    return sorted(prepare_scores(scores, makeup_score), reverse=True)`,
     modelWalkthrough: [
       {
-        en: 'Combines the exact Array deck skills: filtering, element update, middle insertion, and sorting.',
-        ar: 'يجمع مهارات المصفوفات الأساسية من السلايدز في سؤال عملي واحد.',
+        en: 'Separating `prepare_scores` verifies that `makeup_score` was truly inserted at `len // 2` (using `.append()` would fail the placement test), before `process_scores` sorts descending.',
+        ar: 'فصل `prepare_scores` يتأكد إن `makeup_score` اتحط فعلاً في المنتصف `len // 2` (لو استخدمت `.append()` الاختبار الأول هيفشل)، وبعدها `process_scores` بترتّب تنازلياً.',
       },
     ],
   },

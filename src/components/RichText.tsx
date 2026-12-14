@@ -8,11 +8,16 @@ interface RichTextProps {
 }
 
 /**
- * Clean inline renderer for **bold** and `inline code` without ever leaking raw backticks
- * or HTML-escaped entities. Automatically applies RTL + Cairo font when lang === 'ar'.
+ * Clean inline renderer for `inline code`, **bold**, and safe non-space-bounded *italic*
+ * (so math formulas like `ATV = UPT * AP` never accidentally italicize).
+ * Also cleans stray simple LaTeX markers like $s^2$ or $n$.
  */
 export const RichText: React.FC<RichTextProps> = ({ text, lang = 'en', className = '' }) => {
-  const tokens = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+  const cleaned = text
+    .replace(/\$s\^2\$/g, 's²')
+    .replace(/\$([a-zA-Z])\$/g, '$1');
+
+  const tokens = cleaned.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^\s*](?:[^*]*[^\s*])?\*)/g);
 
   return (
     <span
@@ -36,6 +41,13 @@ export const RichText: React.FC<RichTextProps> = ({ text, lang = 'en', className
             <strong key={i} className="font-semibold text-slate-950 dark:text-white">
               {tok.slice(2, -2)}
             </strong>
+          );
+        }
+        if (tok.startsWith('*') && tok.endsWith('*') && tok.length >= 3) {
+          return (
+            <em key={i} className="italic text-slate-900 dark:text-slate-100">
+              {tok.slice(1, -1)}
+            </em>
           );
         }
         return <React.Fragment key={i}>{tok}</React.Fragment>;

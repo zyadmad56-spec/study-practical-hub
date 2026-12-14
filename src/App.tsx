@@ -16,8 +16,11 @@ import {
   Terminal,
   Sparkles,
   Mic,
+  LayoutDashboard,
+  X,
+  ArrowRight,
 } from 'lucide-react';
-import { Lang, ProgressState, ThemeMode, TrackId } from './types';
+import { FirstAttemptOutcome, Lang, ProgressState, ThemeMode, TrackId } from './types';
 import {
   DEFAULT_PROGRESS,
   loadPrefs,
@@ -35,10 +38,11 @@ import { StudySectionCard } from './components/StudySectionCard';
 import { PracticeSection } from './components/PracticeSection';
 import { CaseStudiesLab } from './components/CaseStudiesLab';
 import { StorytellingLab } from './components/StorytellingLab';
+import { ProjectDashboardsLab } from './components/ProjectDashboardsLab';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { SyncModal } from './components/SyncModal';
 
-type ViewTab = 'study' | 'cases' | 'storytelling' | 'practice';
+type ViewTab = 'study' | 'dashboards' | 'cases' | 'storytelling' | 'practice';
 
 export default function App() {
   const initialPrefs = useMemo(() => loadPrefs(), []);
@@ -47,9 +51,12 @@ export default function App() {
   const [activeTrack, setActiveTrack] = useState<TrackId>(initialPrefs.activeTrack);
   const [activeTab, setActiveTab] = useState<ViewTab>('study');
   const [activeModuleId, setActiveModuleId] = useState<string>('');
+  const [practiceModuleFilter, setPracticeModuleFilter] = useState<string>('all');
+  const [targetQuestion, setTargetQuestion] = useState<{ id: string; nonce: number } | null>(null);
   const [activeCaseId, setActiveCaseId] = useState<string | undefined>(undefined);
   const [activeStoryId, setActiveStoryId] = useState<string | undefined>(undefined);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [syncOpen, setSyncOpen] = useState<boolean>(false);
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress());
@@ -95,11 +102,14 @@ export default function App() {
     setActiveTrack(track);
     if (track === 'data-analysis' && activeTab === 'cases') {
       setActiveTab('study');
-    } else if (track === 'python-ds' && activeTab === 'storytelling') {
+    } else if (track === 'python-ds' && (activeTab === 'storytelling' || activeTab === 'dashboards')) {
       setActiveTab('study');
     }
     const firstMod = track === 'python-ds' ? TRACK1_MODULES[0] : TRACK2_MODULES[0];
     setActiveModuleId(firstMod.id);
+    setPracticeModuleFilter('all');
+    setTargetQuestion(null);
+    setMobileMenuOpen(false);
   };
 
   const toggleSectionComplete = (secId: string) => {
@@ -132,6 +142,17 @@ export default function App() {
     }));
   };
 
+  const recordFirstAttempt = (qId: string, outcome: FirstAttemptOutcome) => {
+    setProgress((p) => {
+      const current = p.firstAttemptResults || {};
+      if (current[qId]) return p; // Never overwrite original first attempt
+      return {
+        ...p,
+        firstAttemptResults: { ...current, [qId]: outcome },
+      };
+    });
+  };
+
   const saveCaseCode = (caseId: string, code: string) => {
     setProgress((p) => ({ ...p, savedCode: { ...p.savedCode, [caseId]: code } }));
   };
@@ -156,6 +177,20 @@ export default function App() {
     setProgress((p) => ({
       ...p,
       savedPitches: { ...(p.savedPitches || {}), [storyId]: pitch },
+    }));
+  };
+
+  const saveStoryFollowUp = (storyId: string, draft: string) => {
+    setProgress((p) => ({
+      ...p,
+      storyFollowUpDrafts: { ...(p.storyFollowUpDrafts || {}), [storyId]: draft },
+    }));
+  };
+
+  const saveStoryRubric = (storyId: string, checks: boolean[]) => {
+    setProgress((p) => ({
+      ...p,
+      storyRubricChecks: { ...(p.storyRubricChecks || {}), [storyId]: checks },
     }));
   };
 
@@ -184,6 +219,7 @@ export default function App() {
   const jumpToSection = (modId: string, secId: string) => {
     setActiveModuleId(modId);
     setActiveTab('study');
+    setMobileMenuOpen(false);
     setTimeout(() => {
       document.getElementById(secId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 60);
@@ -198,78 +234,278 @@ export default function App() {
     progress.solvedQuestions.includes(q.id)
   ).length;
 
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-      {/* ==================== TOP HEADER ==================== */}
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-950/90">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4">
-          {/* Left: Sidebar Toggle + Brand */}
-          <div className="flex items-center gap-3">
+  const renderSidebarNav = () => (
+    <nav className="space-y-4">
+      {trackModules.map((mod, idx) => {
+        const prevGroup = idx > 0 ? trackModules[idx - 1].group : undefined;
+        const showGroupHeader =
+          activeTrack === 'data-analysis' && mod.group && mod.group !== prevGroup;
+        return (
+          <div key={mod.id} className="space-y-1">
+            {showGroupHeader && (
+              <div className="pb-1 pt-2 text-[10px] font-extrabold uppercase tracking-wider text-indigo-500 dark:text-indigo-400">
+                {mod.group === 'da-theory'
+                  ? lang === 'ar'
+                    ? 'المجموعة 1 · أساسيات التحليل والـ KPIs'
+                    : 'Group 1 · Data Analysis Theory (Ch. 3–4)'
+                  : lang === 'ar'
+                  ? 'المجموعة 2 · Power BI (مشروع Nile Retail Group)'
+                  : 'Group 2 · Power BI (Nile Retail Group)'}
+              </div>
+            )}
             <button
               type="button"
-              onClick={() => setSidebarOpen((v) => !v)}
-              aria-label="Toggle Table of Contents"
-              className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+              onClick={() => {
+                setActiveModuleId(mod.id);
+                setActiveTab('study');
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-bold transition ${
+                activeTab === 'study' && currentModule.id === mod.id
+                  ? 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
+                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900'
+              }`}
             >
-              {sidebarOpen ? (
-                <PanelLeftClose className="h-5 w-5" />
-              ) : (
-                <PanelLeftOpen className="h-5 w-5" />
-              )}
+              <span className="mr-1.5 font-mono text-[10px] opacity-70">{mod.badge}</span>
+              {mod.title[lang]}
             </button>
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 text-white shadow-md shadow-cyan-500/20">
-                <Terminal className="h-5 w-5" />
-              </div>
-              <div className="hidden sm:block">
-                <div className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
-                  CodeLab Study Hub
+            <div className="space-y-0.5 pl-3">
+              {mod.sections.map((sec) => {
+                const done = progress.completedSections.includes(sec.id);
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => jumpToSection(mod.id, sec.id)}
+                    className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-200"
+                  >
+                    <CheckCircle2
+                      className={`h-3.5 w-3.5 shrink-0 ${
+                        done ? 'text-emerald-500' : 'text-slate-300 dark:text-slate-700'
+                      }`}
+                    />
+                    <span className="truncate">{sec.title[lang]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+
+      <div className="space-y-1 border-t border-slate-200 pt-3 dark:border-slate-800">
+        {activeTrack === 'python-ds' && (
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('cases');
+              setMobileMenuOpen(false);
+            }}
+            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition ${
+              activeTab === 'cases'
+                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900'
+            }`}
+          >
+            <span className="flex items-center gap-2">
+              <FlaskConical className="h-4 w-4 text-emerald-500" />
+              {lang === 'ar' ? 'مختبر الحالات العملية' : 'Case Studies Lab'}
+            </span>
+            <span className="font-mono text-[11px]">
+              {progress.solvedCaseStudies.length}/{TRACK1_CASE_STUDIES.length}
+            </span>
+          </button>
+        )}
+
+        {activeTrack === 'data-analysis' && (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('dashboards');
+                setMobileMenuOpen(false);
+              }}
+              className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition ${
+                activeTab === 'dashboards'
+                  ? 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
+                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <LayoutDashboard className="h-4 w-4 text-cyan-500" />
+                {lang === 'ar' ? 'لوحات مشروع Nile (Web + 6P)' : 'Project Dashboards (Web + 6P)'}
+              </span>
+              <span className="font-mono text-[11px]">6P</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('storytelling');
+                setMobileMenuOpen(false);
+              }}
+              className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition ${
+                activeTab === 'storytelling'
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <Mic className="h-4 w-4 text-emerald-500" />
+                {lang === 'ar' ? 'مختبر مناقشة د. شادي' : 'Dr. Shady Defense Lab'}
+              </span>
+              <span className="font-mono text-[11px]">
+                {(progress.practicedStories || []).length}/{TRACK2_STORYTELLING_CASES.length}
+              </span>
+            </button>
+          </>
+        )}
+
+        <button
+          type="button"
+          onClick={() => {
+            setTargetQuestion(null);
+            setActiveTab('practice');
+            setMobileMenuOpen(false);
+          }}
+          className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition ${
+            activeTab === 'practice'
+              ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
+              : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900'
+          }`}
+        >
+          <span className="flex items-center gap-2">
+            <HelpCircle className="h-4 w-4 text-indigo-400" />
+            {lang === 'ar' ? 'تدريب الأسئلة التفاعلية' : 'Practice Questions'}
+          </span>
+          <span className="font-mono text-[11px]">
+            {doneQuestionsCount}/{trackQuestions.length}
+          </span>
+        </button>
+      </div>
+    </nav>
+  );
+
+  return (
+    <div className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+      {/* ==================== TOP HEADER (Responsive 2-row on mobile, 1-row on md+) ==================== */}
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-950/90">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-3 py-2.5 md:h-16 md:flex-row md:items-center md:justify-between md:gap-3 md:px-4 md:py-0">
+          {/* Row 1 (Mobile) / Left+Right (Desktop) */}
+          <div className="flex w-full items-center justify-between gap-2 md:w-auto">
+            <div className="flex items-center gap-2">
+              {/* Mobile TOC Drawer Button */}
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                aria-label="Toggle Mobile Menu"
+                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white lg:hidden"
+              >
+                {mobileMenuOpen ? <X className="h-5 w-5" /> : <PanelLeftOpen className="h-5 w-5" />}
+              </button>
+              {/* Desktop Sidebar Toggle */}
+              <button
+                type="button"
+                onClick={() => setSidebarOpen((v) => !v)}
+                aria-label="Toggle Table of Contents"
+                className="hidden rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white lg:inline-flex"
+              >
+                {sidebarOpen ? (
+                  <PanelLeftClose className="h-5 w-5" />
+                ) : (
+                  <PanelLeftOpen className="h-5 w-5" />
+                )}
+              </button>
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 text-white shadow-md shadow-cyan-500/20">
+                  <Terminal className="h-4 w-4" />
                 </div>
-                <div className="font-mono text-[10px] text-cyan-600 dark:text-cyan-400">
-                  Python DS · Power BI &amp; KPIs
+                <div className="leading-tight">
+                  <div className="text-xs font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-sm">
+                    CodeLab Study Hub
+                  </div>
+                  <div className="hidden font-mono text-[10px] text-cyan-600 dark:text-cyan-400 sm:block">
+                    Python DS · Nile Retail Group BI
+                  </div>
                 </div>
               </div>
             </div>
+
+            {/* Mobile quick tools (visible < md) */}
+            <div className="flex items-center gap-1 md:hidden">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Open Search"
+                className="rounded-lg border border-slate-200 bg-slate-100/80 p-2 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+              >
+                <Search className="h-4 w-4 text-cyan-500" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang((l) => (l === 'en' ? 'ar' : 'en'))}
+                className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-cyan-300"
+              >
+                <Languages className="h-3.5 w-3.5" />
+                <span>{lang === 'en' ? 'عربي' : 'EN'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+                aria-label="Toggle Theme"
+                className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+              >
+                {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-indigo-600" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSyncOpen(true)}
+                aria-label="Sync Progress"
+                className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+              >
+                <CloudCog className="h-4 w-4 text-cyan-500" />
+              </button>
+            </div>
           </div>
 
-          {/* Center: Dual Track Switcher */}
-          <div className="flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-900">
+          {/* Row 2 (Mobile full-width) / Center (Desktop): Dual Track Switcher */}
+          <div className="grid w-full grid-cols-2 items-center rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-900 md:flex md:w-auto">
             <button
               type="button"
               onClick={() => handleSwitchTrack('python-ds')}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+              className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                 activeTrack === 'python-ds'
                   ? 'bg-cyan-500 text-slate-950 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
-              <Code2 className="h-3.5 w-3.5" />
-              <span>{lang === 'ar' ? 'بايثون (DS)' : 'Python DS'}</span>
+              <Code2 className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{lang === 'ar' ? 'بايثون (DS)' : 'Python DS'}</span>
             </button>
             <button
               type="button"
               onClick={() => handleSwitchTrack('data-analysis')}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+              className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                 activeTrack === 'data-analysis'
                   ? 'bg-indigo-500 text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
-              <BarChart3 className="h-3.5 w-3.5" />
-              <span>{lang === 'ar' ? 'Power BI و KPIs' : 'Power BI & KPIs'}</span>
+              <BarChart3 className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{lang === 'ar' ? 'Nile BI و KPIs' : 'Nile BI & KPIs'}</span>
             </button>
           </div>
 
-          {/* Right: Search, Language, Theme, Sync */}
-          <div className="flex items-center gap-1.5">
+          {/* Desktop Right: Search, Language, Theme, Sync */}
+          <div className="hidden items-center gap-1.5 md:flex">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-100/80 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-cyan-500/50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
             >
               <Search className="h-3.5 w-3.5 text-cyan-500" />
-              <span className="hidden md:inline">{lang === 'ar' ? 'بحث...' : 'Search'}</span>
-              <kbd className="hidden rounded bg-slate-200 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:bg-slate-800 dark:text-slate-400 md:inline">
+              <span>{lang === 'ar' ? 'بحث...' : 'Search'}</span>
+              <kbd className="rounded bg-slate-200 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                 Ctrl+K
               </kbd>
             </button>
@@ -306,154 +542,65 @@ export default function App() {
         </div>
       </header>
 
+      {/* ==================== MOBILE SLIDE-OVER TOC DRAWER ==================== */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-50 flex bg-slate-950/70 backdrop-blur-sm lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <aside
+            className="h-full w-80 max-w-[85vw] overflow-y-auto border-r border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-800 dark:bg-slate-950"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-2.5 dark:border-slate-800">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                {activeTrack === 'python-ds' ? 'Track 1 · Python DS' : 'Track 2 · Nile BI & DA'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close Mobile Menu"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            {renderSidebarNav()}
+          </aside>
+        </div>
+      )}
+
       {/* ==================== BODY LAYOUT ==================== */}
       <div className="mx-auto flex max-w-[1440px]">
-        {/* Collapsible Sidebar TOC */}
+        {/* Desktop Collapsible Sidebar TOC */}
         {sidebarOpen && (
           <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-72 shrink-0 overflow-y-auto border-r border-slate-200 bg-white/70 p-4 dark:border-slate-800/80 dark:bg-slate-950/80 lg:block">
             <div className="mb-3 flex items-center justify-between">
               <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                {activeTrack === 'python-ds' ? 'Track 1 · Syllabus TOC' : 'Track 2 · Theory & Power BI'}
+                {activeTrack === 'python-ds' ? 'Track 1 · Syllabus TOC' : 'Track 2 · Ch.3–4 & Nile BI'}
               </span>
               <span className="font-mono text-xs text-cyan-500">
                 {doneSectionsCount}/{trackSectionIds.length}
               </span>
             </div>
-
-            <nav className="space-y-4">
-              {trackModules.map((mod, idx) => {
-                const prevGroup = idx > 0 ? trackModules[idx - 1].group : undefined;
-                const showGroupHeader =
-                  activeTrack === 'data-analysis' && mod.group && mod.group !== prevGroup;
-                return (
-                  <div key={mod.id} className="space-y-1">
-                    {showGroupHeader && (
-                      <div className="pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-indigo-500 dark:text-indigo-400">
-                        {mod.group === 'da-theory'
-                          ? lang === 'ar'
-                            ? 'المجموعة 1 · أساسيات التحليل والـ KPIs'
-                            : 'Group 1 · Data Analysis Theory (Ch. 3–4)'
-                          : lang === 'ar'
-                          ? 'المجموعة 2 · Power BI (مشروع لوتس)'
-                          : 'Group 2 · Power BI (Lotus Egypt)'}
-                      </div>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveModuleId(mod.id);
-                        setActiveTab('study');
-                      }}
-                      className={`w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-bold transition ${
-                        activeTab === 'study' && currentModule.id === mod.id
-                          ? 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
-                          : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900'
-                      }`}
-                    >
-                      <span className="mr-1.5 font-mono text-[10px] opacity-70">{mod.badge}</span>
-                      {mod.title[lang]}
-                    </button>
-                    <div className="space-y-0.5 pl-3">
-                      {mod.sections.map((sec) => {
-                        const done = progress.completedSections.includes(sec.id);
-                        return (
-                          <button
-                            key={sec.id}
-                            type="button"
-                            onClick={() => jumpToSection(mod.id, sec.id)}
-                            className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-200"
-                          >
-                            <CheckCircle2
-                              className={`h-3.5 w-3.5 shrink-0 ${
-                                done ? 'text-emerald-500' : 'text-slate-300 dark:text-slate-700'
-                              }`}
-                            />
-                            <span className="truncate">{sec.title[lang]}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-
-              <div className="border-t border-slate-200 pt-3 dark:border-slate-800 space-y-1">
-                {activeTrack === 'python-ds' && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('cases')}
-                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition ${
-                      activeTab === 'cases'
-                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
-                        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      <FlaskConical className="h-4 w-4 text-emerald-500" />
-                      {lang === 'ar' ? 'مختبر الحالات العملية' : 'Case Studies Lab'}
-                    </span>
-                    <span className="font-mono text-[11px]">
-                      {progress.solvedCaseStudies.length}/{TRACK1_CASE_STUDIES.length}
-                    </span>
-                  </button>
-                )}
-
-                {activeTrack === 'data-analysis' && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('storytelling')}
-                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition ${
-                      activeTab === 'storytelling'
-                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
-                        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      <Mic className="h-4 w-4 text-emerald-500" />
-                      {lang === 'ar' ? 'مختبر سرد القصة والدفاع' : 'Storytelling & Defense Lab'}
-                    </span>
-                    <span className="font-mono text-[11px]">
-                      {(progress.practicedStories || []).length}/{TRACK2_STORYTELLING_CASES.length}
-                    </span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('practice')}
-                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition ${
-                    activeTab === 'practice'
-                      ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
-                      : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900'
-                  }`}
-                >
-                  <span className="flex items-center gap-2">
-                    <HelpCircle className="h-4 w-4 text-indigo-400" />
-                    {lang === 'ar' ? 'تدريب الأسئلة التفاعلية' : 'Practice Questions'}
-                  </span>
-                  <span className="font-mono text-[11px]">
-                    {doneQuestionsCount}/{trackQuestions.length}
-                  </span>
-                </button>
-              </div>
-            </nav>
+            {renderSidebarNav()}
           </aside>
         )}
 
         {/* Main Content */}
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="min-w-0 flex-1 px-3 py-5 sm:px-6 lg:px-8">
           {/* Track Hero Banner */}
-          <section className="mb-6 rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-6 text-white shadow-lg dark:border-slate-800">
+          <section className="mb-6 rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-5 text-white shadow-lg dark:border-slate-800 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="max-w-2xl">
                 <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 px-3 py-1 font-mono text-xs font-bold text-cyan-300">
                   <Sparkles className="h-3.5 w-3.5" />
                   {activeTrack === 'python-ds'
                     ? 'Track 1 · Practical Exam · Strictly 4 Decks'
-                    : 'Track 2 · Ch. 3–4 Storytelling & KPIs + Lotus Power BI'}
+                    : 'Track 2 · Ch. 3–4 KPIs + Nile Retail Group (Group 5 Web KPI & 6-Page BI)'}
                 </div>
                 <h1
-                  className={`text-2xl font-extrabold tracking-tight sm:text-3xl ${
+                  className={`text-xl font-extrabold tracking-tight sm:text-3xl ${
                     lang === 'ar' ? 'font-arabic' : ''
                   }`}
                 >
@@ -462,8 +609,8 @@ export default function App() {
                       ? 'هياكل البيانات بلغة بايثون — شرح تفاعلي ومختبر عملي'
                       : 'Python Data Structures — Deep Visualizers & Live Lab'
                     : lang === 'ar'
-                    ? 'تحليل البيانات (Power BI)، مؤشرات الأداء، وسرد القصة'
-                    : 'Data Analysis (Power BI), KPIs & Storytelling Hub'}
+                    ? 'تحليل البيانات ومشروع Nile Retail Group (Power BI & Web Analytics)'
+                    : 'Data Analysis & Nile Retail Group Power BI Defense Hub'}
                 </h1>
                 <p className="mt-2 text-sm text-slate-300">
                   {activeTrack === 'python-ds'
@@ -471,14 +618,14 @@ export default function App() {
                       ? 'مخصص بالكامل لمحاضرات المادة الـ 4 مع محاكاة خطوة بخطوة للذاكرة والمؤشرات، وتشغيل حقيقي لكود بايثون (Pyodide) مع اختبارات آلية.'
                       : 'Strictly aligned to the 4 course decks with interactive pointer visualizers, real WebAssembly Python (Pyodide) Case Studies, and zero rote trivia.'
                     : lang === 'ar'
-                    ? 'مبني على مشروع لوتس مصر الحقيقي (45.35 مليون إيرادات، 12,000 طلب، 8 جداول) مع محاكاة تدفق الفلاتر وPower Query وDAX وسرد القصة.'
-                    : 'Grounded in the official Lotus Egypt Retail Analytics dataset (EGP 45.35M revenue, 12,000 orders, 8-table Star Schema) with interactive filter-flow & ETL labs.'}
+                    ? 'مبني مباشرة على بيانات مشروع Nile Retail Group الفعلية (Seed 42: صافي إيراد $11.36M، 10,001 أوردر، 383k جلسة ويب، 70 مشكلة جودة، 44 معادلة DAX، وتقرير الـ 6 صفحات + RLS).'
+                    : 'Grounded directly in Nile Retail Group seed-42 data (USD $11.36M Net Revenue, 10,001 orders, 383,496 web sessions, 70 DQ issues, 44 DAX measures, Group 5 Web KPIs, and 6-page report + RLS).'}
                 </p>
               </div>
 
               {/* Compact Progress Pills */}
               <div className="flex flex-wrap gap-2.5">
-                <div className="rounded-xl border border-slate-700/80 bg-slate-800/60 px-4 py-2.5 text-center">
+                <div className="rounded-xl border border-slate-700/80 bg-slate-800/60 px-3.5 py-2 text-center">
                   <div className="font-mono text-lg font-bold text-cyan-400">
                     {doneSectionsCount}/{trackSectionIds.length}
                   </div>
@@ -486,7 +633,7 @@ export default function App() {
                     {lang === 'ar' ? 'دروس مكتملة' : 'Sections'}
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-700/80 bg-slate-800/60 px-4 py-2.5 text-center">
+                <div className="rounded-xl border border-slate-700/80 bg-slate-800/60 px-3.5 py-2 text-center">
                   <div className="font-mono text-lg font-bold text-indigo-400">
                     {doneQuestionsCount}/{trackQuestions.length}
                   </div>
@@ -495,7 +642,7 @@ export default function App() {
                   </div>
                 </div>
                 {activeTrack === 'python-ds' && (
-                  <div className="rounded-xl border border-slate-700/80 bg-slate-800/60 px-4 py-2.5 text-center">
+                  <div className="rounded-xl border border-slate-700/80 bg-slate-800/60 px-3.5 py-2 text-center">
                     <div className="font-mono text-lg font-bold text-emerald-400">
                       {progress.solvedCaseStudies.length}/{TRACK1_CASE_STUDIES.length}
                     </div>
@@ -505,12 +652,12 @@ export default function App() {
                   </div>
                 )}
                 {activeTrack === 'data-analysis' && (
-                  <div className="rounded-xl border border-slate-700/80 bg-slate-800/60 px-4 py-2.5 text-center">
+                  <div className="rounded-xl border border-slate-700/80 bg-slate-800/60 px-3.5 py-2 text-center">
                     <div className="font-mono text-lg font-bold text-emerald-400">
                       {(progress.practicedStories || []).length}/{TRACK2_STORYTELLING_CASES.length}
                     </div>
                     <div className="text-[11px] text-slate-400">
-                      {lang === 'ar' ? 'سرد القصة' : 'Defense Lab'}
+                      {lang === 'ar' ? 'مناقشة د. شادي' : 'Defense Lab'}
                     </div>
                   </div>
                 )}
@@ -522,21 +669,36 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveTab('study')}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   activeTab === 'study'
                     ? 'bg-cyan-500 text-slate-950'
                     : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                 }`}
               >
                 <BookOpen className="h-4 w-4" />
-                {lang === 'ar' ? 'الشرح والمحاكاة التفاعلية' : 'Study & Visualizers'}
+                {lang === 'ar' ? 'الشرح والمحاكاة' : 'Study & Visualizers'}
               </button>
+
+              {activeTrack === 'data-analysis' && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('dashboards')}
+                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                    activeTab === 'dashboards'
+                      ? 'bg-cyan-400 text-slate-950'
+                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  }`}
+                >
+                  <LayoutDashboard className="h-4 w-4" />
+                  {lang === 'ar' ? 'لوحات المشروع (Web KPI + 6 صفحات)' : 'Project Dashboards (Web KPI + 6P)'}
+                </button>
+              )}
 
               {activeTrack === 'python-ds' && (
                 <button
                   type="button"
                   onClick={() => setActiveTab('cases')}
-                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                     activeTab === 'cases'
                       ? 'bg-emerald-500 text-slate-950'
                       : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
@@ -553,7 +715,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('storytelling')}
-                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                     activeTab === 'storytelling'
                       ? 'bg-emerald-500 text-slate-950'
                       : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
@@ -561,15 +723,18 @@ export default function App() {
                 >
                   <Mic className="h-4 w-4" />
                   {lang === 'ar'
-                    ? `مختبر سرد القصة والدفاع (${TRACK2_STORYTELLING_CASES.length})`
-                    : `Storytelling & Defense Lab (${TRACK2_STORYTELLING_CASES.length})`}
+                    ? `مختبر مناقشة د. شادي (${TRACK2_STORYTELLING_CASES.length})`
+                    : `Dr. Shady Defense Lab (${TRACK2_STORYTELLING_CASES.length})`}
                 </button>
               )}
 
               <button
                 type="button"
-                onClick={() => setActiveTab('practice')}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                onClick={() => {
+                  setTargetQuestion(null);
+                  setActiveTab('practice');
+                }}
+                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   activeTab === 'practice'
                     ? 'bg-indigo-500 text-white'
                     : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
@@ -593,7 +758,7 @@ export default function App() {
                     key={mod.id}
                     type="button"
                     onClick={() => setActiveModuleId(mod.id)}
-                    className={`rounded-xl border px-3.5 py-2 text-left text-xs font-bold transition ${
+                    className={`rounded-xl border px-3 py-2 text-left text-xs font-bold transition ${
                       currentModule.id === mod.id
                         ? 'border-cyan-500 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'
                         : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400'
@@ -605,24 +770,39 @@ export default function App() {
                 ))}
               </div>
 
-              {/* Active Module Header */}
+              {/* Active Module Header + Direct "Practice this Module" CTA */}
               <div
                 dir={lang === 'ar' ? 'rtl' : 'ltr'}
-                className="rounded-xl border border-slate-200 bg-white px-5 py-4 dark:border-slate-800 dark:bg-slate-900/50"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 dark:border-slate-800 dark:bg-slate-900/50"
               >
-                <div className="font-mono text-xs font-semibold text-cyan-600 dark:text-cyan-400">
-                  {currentModule.deckSource}
+                <div className="flex-1">
+                  <div className="font-mono text-xs font-semibold text-cyan-600 dark:text-cyan-400">
+                    {currentModule.deckSource}
+                  </div>
+                  <h2
+                    className={`mt-1 text-xl font-extrabold text-slate-900 dark:text-white ${
+                      lang === 'ar' ? 'font-arabic' : ''
+                    }`}
+                  >
+                    {currentModule.title[lang]}
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                    {currentModule.subtitle[lang]}
+                  </p>
                 </div>
-                <h2
-                  className={`mt-1 text-xl font-extrabold text-slate-900 dark:text-white ${
-                    lang === 'ar' ? 'font-arabic' : ''
-                  }`}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTargetQuestion(null);
+                    setPracticeModuleFilter(currentModule.id);
+                    setActiveTab('practice');
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-500"
                 >
-                  {currentModule.title[lang]}
-                </h2>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                  {currentModule.subtitle[lang]}
-                </p>
+                  <span>{lang === 'ar' ? 'تدرّب على أسئلة هذه الوحدة' : 'Practice This Module'}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
               </div>
 
               {/* Sections */}
@@ -640,7 +820,12 @@ export default function App() {
             </div>
           )}
 
-          {/* ==================== TAB 2: TRACK 1 CASE STUDIES LAB ==================== */}
+          {/* ==================== TAB 2A: PROJECT DASHBOARDS (TRACK 2) ==================== */}
+          {activeTab === 'dashboards' && activeTrack === 'data-analysis' && (
+            <ProjectDashboardsLab lang={lang} />
+          )}
+
+          {/* ==================== TAB 2B: TRACK 1 CASE STUDIES LAB ==================== */}
           {activeTab === 'cases' && activeTrack === 'python-ds' && (
             <CaseStudiesLab
               caseStudies={TRACK1_CASE_STUDIES}
@@ -655,7 +840,7 @@ export default function App() {
             />
           )}
 
-          {/* ==================== TAB 2B: TRACK 2 STORYTELLING & DEFENSE LAB ==================== */}
+          {/* ==================== TAB 2C: TRACK 2 DR. SHADY DEFENSE LAB ==================== */}
           {activeTab === 'storytelling' && activeTrack === 'data-analysis' && (
             <StorytellingLab
               cases={TRACK2_STORYTELLING_CASES}
@@ -663,7 +848,11 @@ export default function App() {
               practicedIds={progress.practicedStories || []}
               attemptedIds={progress.attemptedStories || []}
               savedPitches={progress.savedPitches || {}}
+              savedFollowUpDrafts={progress.storyFollowUpDrafts || {}}
+              savedRubricChecks={progress.storyRubricChecks || {}}
               onSavePitch={saveStoryPitch}
+              onSaveFollowUp={saveStoryFollowUp}
+              onSaveRubric={saveStoryRubric}
               onMarkAttempted={markStoryAttempted}
               onMarkPracticed={markStoryPracticed}
               initialCaseId={activeStoryId}
@@ -674,10 +863,16 @@ export default function App() {
           {activeTab === 'practice' && (
             <PracticeSection
               questions={trackQuestions}
+              modules={trackModules}
               lang={lang}
               solvedIds={progress.solvedQuestions}
+              firstAttemptResults={progress.firstAttemptResults || {}}
               onSolve={markQuestionSolved}
               onAttempt={markQuestionAttempted}
+              onRecordFirstAttempt={recordFirstAttempt}
+              initialModuleFilter={practiceModuleFilter}
+              targetQuestion={targetQuestion}
+              onConsumeTargetQuestion={() => setTargetQuestion(null)}
             />
           )}
         </main>
@@ -703,6 +898,10 @@ export default function App() {
             setActiveStoryId(r.targetStoryId);
             setActiveTab('storytelling');
           } else {
+            setPracticeModuleFilter('all');
+            if (r.targetQuestionId) {
+              setTargetQuestion({ id: r.targetQuestionId, nonce: Date.now() });
+            }
             setActiveTab('practice');
           }
         }}

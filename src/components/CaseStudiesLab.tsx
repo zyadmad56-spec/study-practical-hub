@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Play,
   FlaskConical,
@@ -49,6 +49,18 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
   const [testResults, setTestResults] = useState<TestCaseResult[] | null>(null);
   const [revealedHints, setRevealedHints] = useState<Record<string, number>>({});
   const [showModelPopup, setShowModelPopup] = useState(false);
+  const runTokenRef = useRef(0);
+  const activeIdRef = useRef(activeId);
+
+  useEffect(() => {
+    if (initialCaseId && caseStudies.some((c) => c.id === initialCaseId)) {
+      setDeckFilter('all');
+      setActiveId(initialCaseId);
+      setConsoleOut(null);
+      setTestResults(null);
+      setShowModelPopup(false);
+    }
+  }, [initialCaseId, caseStudies]);
 
   const decks = Array.from(new Set(caseStudies.map((c) => c.deckSource)));
   const visibleCases =
@@ -60,7 +72,18 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
       ? caseStudies.filter((c) => c.sourceKind === 'extra')
       : caseStudies.filter((c) => c.deckSource === deckFilter);
 
-  const activeCase = caseStudies.find((c) => c.id === activeId) || visibleCases[0];
+  const activeCase = visibleCases.find((c) => c.id === activeId) || visibleCases[0] || caseStudies[0];
+  activeIdRef.current = activeCase?.id || '';
+
+  useEffect(() => {
+    if (activeCase && activeCase.id !== activeId) {
+      setActiveId(activeCase.id);
+      setConsoleOut(null);
+      setTestResults(null);
+      setShowModelPopup(false);
+    }
+  }, [activeCase, activeId]);
+
   if (!activeCase) return null;
 
   const code = savedCode[activeCase.id] ?? activeCase.starterCode;
@@ -76,29 +99,48 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
   };
 
   const handleRunOnly = async () => {
+    const launchedId = activeCase.id;
+    const token = ++runTokenRef.current;
     setRunning(true);
     setTestResults(null);
-    onMarkAttempted(activeCase.id);
     const defaultInputs = activeCase.tests[0]?.mockInputs || [];
-    const res = await runPythonCode(code, defaultInputs, (msg) => setPyStatus(msg));
-    setPyStatus(null);
-    setConsoleOut({
-      stdout: res.stdout || (res.error ? '' : '(No printed output)'),
-      error: res.error,
-      ms: res.durationMs,
+    const res = await runPythonCode(code, defaultInputs, (msg) => {
+      if (runTokenRef.current === token) setPyStatus(msg);
     });
+    if (runTokenRef.current !== token) return;
+    setPyStatus(null);
+    if (!res.runtimeError) {
+      onMarkAttempted(launchedId);
+    }
+    if (activeIdRef.current === launchedId) {
+      setConsoleOut({
+        stdout: res.stdout || (res.error ? '' : '(No printed output)'),
+        error: res.error,
+        ms: res.durationMs,
+      });
+    }
     setRunning(false);
   };
 
   const handleRunTests = async () => {
+    const launchedId = activeCase.id;
+    const token = ++runTokenRef.current;
     setRunning(true);
     setConsoleOut(null);
-    onMarkAttempted(activeCase.id);
-    const results = await runPythonTests(code, activeCase.tests, (msg) => setPyStatus(msg));
+    const results = await runPythonTests(code, activeCase.tests, (msg) => {
+      if (runTokenRef.current === token) setPyStatus(msg);
+    });
+    if (runTokenRef.current !== token) return;
     setPyStatus(null);
-    setTestResults(results);
-    if (results.length > 0 && results.every((r) => r.passed)) {
-      onMarkSolved(activeCase.id);
+    const hadRuntimeErr = results.some((r) => r.runtimeError);
+    if (!hadRuntimeErr && results.length > 0) {
+      onMarkAttempted(launchedId);
+    }
+    if (activeIdRef.current === launchedId) {
+      setTestResults(results);
+    }
+    if (!hadRuntimeErr && results.length > 0 && results.every((r) => r.passed)) {
+      onMarkSolved(launchedId);
     }
     setRunning(false);
   };

@@ -288,7 +288,7 @@ export const TRACK2_MODULES: StudyModule[] = [
           },
           {
             en: 'Retail Revenue Decomposition: Gross Sales Revenue (GSR) = Sum(Units * Selling Price). Net Sales Revenue (NSR) = GSR - Returns - Discounts - Allowances. Critically, NSR = ATV * Transactions, and ATV = UPT * AP, where UPT = Units / Transactions and AP = NSR / Units.',
-            ar: 'تشريح مبيعات التجزئة (Retail KPIs): إجمالي المبيعات (GSR) بنطرح منه المرتجعات والخصومات يدينا صافي المبيعات (NSR). والقاعدة الذهبية: NSR = ATV * Tx، وكمان ATV = UPT * AP (متوسط القطع في الفاتورة × متوسط سعر القطعة).',
+            ar: 'تشريح مبيعات التجزئة (Retail KPIs): إجمالي المبيعات (GSR) بنطرح منه المرتجعات والخصومات والمسموحات (Allowances) يدينا صافي المبيعات (NSR). والقاعدة الذهبية: NSR = ATV × Tx، وكمان ATV = UPT × AP (متوسط القطع في الفاتورة × متوسط سعر القطعة).',
           },
         ],
         codeLanguage: 'python',
@@ -387,637 +387,404 @@ export const TRACK2_MODULES: StudyModule[] = [
     ],
   },
 
-  /* ===================== GROUP 2: POWER BI (LOTUS EGYPT) ===================== */
+  
+  /* ===================== GROUP 2: POWER BI (NILE RETAIL GROUP) ===================== */
 
-  /* ---------- MODULE 3: POWER BI SEC 1 - POWER QUERY ---------- */
+  /* ---------- MODULE 3: POWER BI SEC 1 - POWER QUERY & 70 DQ ISSUES ---------- */
   {
     id: 'da-power-query',
     track: 'data-analysis',
     group: 'power-bi',
     order: 3,
-    badge: 'PBI Sec. 01',
+    badge: 'Nile · Sec. 01',
     title: {
-      en: 'Power Query & ETL Data Cleaning (Lotus Egypt)',
-      ar: 'تنظيف وتجهيز البيانات في Power Query (مشروع لوتس مصر)',
+      en: 'Power Query & Nile 70-DQ-Issue ETL Cleaning',
+      ar: 'تنظيف البيانات في Power Query ومعالجة الـ 70 مشكلة جودة (Nile Retail Group)',
     },
     subtitle: {
-      en: 'Storage Modes, Profiling (1,000-row caveat), Locale Dates, Case Sensitivity, Group By, Pivot/Unpivot, Merge vs. Append & Staging Enable Load',
-      ar: 'أوضاع التخزين، فحص الجودة (1,000 صف)، التواريخ بـ Locale، حساسية الحروف في M، التجميع، Pivot/Unpivot، Merge vs Append، وإعداد Enable Load',
+      en: 'Ingestion, 1,000-row profiling caveat, Raw_Sales dedup (14,034 → 13,854), FX USD parameter (DQ-S11), Web Traffic bots (DQ-W01) & mixed booleans (DQ-W05)',
+      ar: 'استيراد المصادر، فخ الـ 1,000 صف، إزالة التكرارات (14,034 → 13,854)، تحويل العملة لـ USD، وتنظيف ترافيك الويب (Bots & Booleans)',
     },
-    deckSource: 'Data Analysis (Power BI).pdf (Slides 6–62)',
+    deckSource: 'Nile Retail Group · Power_Query_Exercises.docx & Data_Quality_Issues.xlsx',
     sections: [
       {
         id: 'pq-modes-ribbon-profiling',
-        deckRef: 'PBI PDF Slides 6–28',
+        deckRef: 'Nile · Ingestion & DQ Profiling',
         title: {
-          en: 'Back-End vs. Front-End, Storage Modes & Profiling (1,000-Row Caveat)',
-          ar: 'معمارية Power BI، أوضاع التخزين، وفحص الجودة (حكاية الـ 1,000 صف)',
+          en: 'Back-End ETL, Relative Paths, Column Profiling (Entire Dataset) & 70 DQ Issues',
+          ar: 'استيراد المصادر بدون مسارات ثابتة، فحص جودة كامل البيانات، وسجل الـ 70 مشكلة',
         },
         summary: {
-          en: 'Power BI splits into Back-End (Power Query/M, Data Model) and Front-End (DAX, Visuals). Choose Import for Lotus Egypt speed, and never trust Column Profiling without switching to "Entire data set".',
-          ar: 'الـ Power BI متقسم Back-End (تنظيف Power Query وموديل) و Front-End (DAX وتصميم). وفي فحص الداتا، إوعى تثق في الـ Profile الافتراضي اللي بيفحص أول 1,000 صف بس!',
+          en: 'Keep `01_Raw_Data` untouched, parameterize folder paths, switch Column Profiling to "Entire data set", and document all 70 registered `IssueID`s (`Data_Quality_Issues.xlsx`).',
+          ar: 'اترك `01_Raw_Data` كما هو، استخدم Parameters بدل المسارات الثابتة، غيّر Column Profiling لـ "Entire data set"، ووثّق معالجة الـ 70 `IssueID` بالدليل.',
         },
         deepWalkthrough: [
           {
-            en: 'Storage Modes: Import Mode compresses data into RAM (VertiPaq) with full DAX & Power Query support—best for Lotus Egypt (~12k orders). DirectQuery keeps data in the source DB for huge/live data (slower, limited M/DAX). Composite mixes both; Live Connection connects to an external SSAS/Semantic Model (no Power Query, no modeling).',
-            ar: 'أوضاع التخزين الـ 4: الـ Import بيضغط الداتا في الرامات وبيشتغل بأسرع أداء وبيدعم كل M و DAX (وده الأنسب لمشروع لوتس مصر). الـ DirectQuery بيسيب الداتا في السيرفر للداتا الضخمة أو Live. الـ Composite خليط، والـ Live Connection بيتصل بموديل جاهز مقفول.',
+            en: 'Nile Retail Group ships 11 deliberately dirty raw files in `01_Raw_Data/` plus clean `DimDate.csv` (4,383 days, 2015–2026) and `UserAccess.csv`. Never edit raw CSV/XLSX files directly—apply repeatable, documented Applied Steps in Power Query using a folder-path Parameter so refresh works on any machine (Rubric Row 2: 10 pts).',
+            ar: 'مشروع Nile Retail Group فيه 11 ملف خام متعمّد فيهم 70 مشكلة جودة في `01_Raw_Data/` مع `DimDate.csv` (4,383 يوم، 2015–2026) و `UserAccess.csv`. ممنوع تعديل الملفات الخام يدوياً — كل التنظيف يتم بخطوات Applied Steps موثقة مع Parameter لمسار الفولدر عشان الـ Refresh يشتغل على أي جهاز (بند 2 في التقييم: 10 نقاط).',
           },
           {
-            en: 'Power Query Ribbon Law: Transform tab overwrites the existing column in place; Add Column tab creates a brand-new column. Every click generates an immutable M step in Applied Steps (watch out for automatic "Changed Type" steps breaking later transforms!).',
-            ar: 'قانون الـ Ribbon: تاب Transform بيعدل على العمود نفسه في مكانه، أما Add Column بيعمل عمود جديد. وكل خطوة بتتكتب بلغة M في Applied Steps — خد بالك من خطوة Changed Type الأوتوماتيك اللي ممكن تبوظ أصفار التليفونات!',
+            en: 'Power Query’s Column Profile defaults to the top 1,000 rows only. In Nile’s `Raw_Sales.csv` (14,034 rows) and `Raw_WebsiteTraffic.csv` (14,000 rows), critical anomalies like the 3 bot-spike rows (`DQ-W01`: +700,502 fake sessions) or late invalid foreign keys (`ProductID = 999`, `DQ-S15`) sit beyond row 1,000—always switch profiling to "Column profiling based on entire data set".',
+            ar: 'فحص الأعمدة الافتراضي في Power Query يقرأ أول 1,000 صف فقط! في ملفات Nile زي `Raw_Sales.csv` (14,034 صف) و `Raw_WebsiteTraffic.csv` (14,000 صف)، مشاكل ضخمة زي 3 صفوف الـ Bot Spikes (`DQ-W01`: +700,502 جلسة وهمية) أو مفاتيح خاطئة (`ProductID = 999`) ممكن تكون بعد الصف 1,000 — لازم تحوّل الفحص لـ Entire data set.',
           },
           {
-            en: 'By default, Column Quality, Column Distribution, and Column Profile inspect ONLY the Top 1,000 rows! In Lotus Egypt, missing emails in dim_customers (374–382 nulls) or pipe-delimiter nulls in dim_products (37 electronics rows) can hide beyond row 1,000 unless you click "Column profiling based on entire data set" in the bottom-left status bar.',
-            ar: 'افتراضياً، Power Query بيفحص أول 1,000 صف بس! في جدول العملاء (3,050 صف) أو المنتجات، أخطاء زي الـ 374 إيميل فاضي ممكن متظهرش في أول 1,000 صف. لازم تغير الإعداد من تحت على الشمال لـ "Column profiling based on entire data set".',
+            en: 'Follow Dr. Shady’s 4-step Missing Data protocol before dropping or imputing: (1) Detection (columns, counts, patterns), (2) Mechanism (MCAR vs. MAR vs. MNAR assumptions), (3) Approach (flag, impute from master like `DQ-S19` StandardCost × Qty, or quarantine like `DQ-S18` missing OrderID), and (4) Validation of before/after impact.',
+            ar: 'طبّق خطوات د. شادي الأربع قبل أي Delete أو Impute: (1) Detection (نسب وأعمدة ونمط الغياب)، (2) Mechanism (افتراض MCAR/MAR/MNAR)، (3) Approach (تعلّمهم أو تعوّض من جدول مرجعي زي `DQ-S19` أو تعزلهم زي `DQ-S18`)، و (4) Validation لأثر المعالجة.',
           },
         ],
         keyTable: {
-          headers: ['Lotus Raw File', 'Raw Count / Issue', 'Root Cleaning Action'],
+          headers: ['IssueID', 'Raw File', 'Dirty Pattern', 'Correct Power Query Fix'],
           rows: [
-            ['dim_customers.csv', '3,050 rows (50 dupes); mixed birth_date; 6 genders; phone spaces; ~374-382 null emails', 'Remove duplicates on customer_id -> 3,000; Locale en-GB date; standardize gender; Trim/Clean phone'],
-            ['dim_products.csv', '345 rows; "EGP 90" text price; pipe `|` name with 37 null electronics', 'Extract/Replace "EGP " -> Currency; Split by `|` and preserve/handle 37 electronics rows'],
-            ['fact_orders_2022_2023 + 2024', '7,942 + 4,058 -> 12,000 orders; 632 null employee_id; 12 payment_method spellings', 'Append 2022_2023 + 2024; KEEP 632 null employee_ids (online orders!); Trim/Clean payment -> 6'],
-            ['fact_order_details & fact_returns', '25,099 order lines; 1,056 returns (avg 7.2d, min 1d, max 14d)', 'Inspect grain & link cleanly via OrderID / ProductID'],
+            ['DQ-S01', 'Raw_Sales.csv', '180 exact duplicate rows (14,034 → 13,854)', 'Remove Duplicates across all columns / SalesID (NOT OrderID!)'],
+            ['DQ-S11', 'Raw_Sales.csv', '207 prices recorded in EGP (~49.5× USD)', 'Convert using an FX Rate Parameter to USD'],
+            ['DQ-S05', 'Raw_Sales.csv', '150 blank CampaignID on campaign orders', 'Check linkage or label "Unattributed" — do not blindly call all Organic'],
+            ['DQ-W01', 'Raw_WebsiteTraffic.csv', '3 bot spike rows (+700,502 fake sessions)', 'Detect via IQR per day; filter out bots (1,083,421 → 383,496 sessions)'],
+            ['DQ-W05', 'Raw_WebsiteTraffic.csv', '4,200 mixed BounceFlag (Y/N/TRUE/1/0)', 'Standardize all truthy/falsy variants to clean 1 / 0 (41.0% bounce)'],
+            ['DQ-C02', 'Raw_Customers.csv', '150 duplicate CustomerIDs (segment history)', 'Keep latest by LastUpdated (SCD Type 1) or model SCD Type 2'],
           ],
         },
-        traps: [
-          {
-            title: {
-              en: 'Trap: Filtering Out the 632 Null employee_id Rows in Fact_Orders',
-              ar: 'فخ د. شادي: مسح الـ 632 صف اللي فيهم employee_id بـ Null',
-            },
-            explanation: {
-              en: 'Those 632 rows are genuine online orders placed with no in-store sales rep! Dropping them erases EGP 2.42M in revenue. Keep them in Fact_Orders (optionally map/label Online in reports via Dim_Stores or handle blank rep gracefully).',
-              ar: 'دي أسوأ حاجة ممكن نعملها! الـ 632 صف دول أوردرات أونلاين ملهاش موظف مبيعات (Cashier/Rep). لو مسحتهم هتمسح 2.42 مليون جنيه مبيعات حقيقية من الشركة!',
-            },
-          },
-        ],
       },
       {
         id: 'pq-cleaning-transforms-m',
-        deckRef: 'PBI PDF Slides 29–46',
+        deckRef: 'Nile · PQ Exercises 1–30',
         title: {
-          en: 'Locale Dates, M Case Sensitivity, Text/Numeric Tools & Upstream Order',
-          ar: 'التواريخ المختلطة (Locale)، حساسية الحروف في M، وأولوية التنظيف (Upstream First)',
+          en: 'Locale Dates, Mixed Booleans, Currency FX & Strict M Case Sensitivity',
+          ar: 'تواريخ الـ Locale، توحيد الـ Booleans، تحويل الـ FX لـ USD، وحساسية الحروف في M',
         },
         summary: {
-          en: 'Fix mixed date formats (1981-05-01 and 28/12/1995) with Using Locale, protect leading zeros on Egyptian phones, and respect Power Query M strict case sensitivity.',
-          ar: 'حل لغز التواريخ المختلطة بـ Using Locale (en-GB)، حافظ على صفر التليفون المصري كـ Text، وخد بالك إن لغة M بتفرق بين الحرف الكابيتال والسمول.',
+          en: 'Fix mixed date strings (`DQ-S03`, `DQ-W07`) with `Using Locale`, strip currency symbols (`DQ-S10`), convert EGP lines to USD via Parameter (`DQ-S11`), and standardize `ReturnFlag`/`BounceFlag` (`DQ-S14`, `DQ-W05`).',
+          ar: 'عالج التواريخ المختلطة (`DQ-S03` و `DQ-W07`) بـ `Using Locale`، نظّف علامات العملة (`DQ-S10`)، حوّل أسعار الـ EGP لـ USD ببارامتر (`DQ-S11`)، ووحّد أعمدة الـ Boolean (`DQ-S14` و `DQ-W05`).',
         },
         deepWalkthrough: [
           {
-            en: 'Lotus dim_customers mixes ISO (`1981-05-01`) and DD/MM/YYYY (`28/12/1995`). On a US-locale Windows machine, standard Date conversion throws `Error` on `28/12/1995` because there is no 28th month! Fix: Right-click -> Change Type -> Using Locale -> Date + English (United Kingdom) (`en-GB`).',
-            ar: 'عمود birth_date فيه تواريخ زي 1981-05-01 و 28/12/1995. لو الجهاز أمريكي (MM/DD) هيضرب Error في 28/12 لأن مفيش شهر 28! الحل: Change Type -> Using Locale -> Date + English (United Kingdom).',
+            en: 'Dates fail silently if you change type directly on mixed ISO (`2024-03-15`) and `dd/mm/yyyy` (`28/12/2023`) strings (`DQ-S03`: 251 rows; `DQ-W07`: 566 rows). Always use **Change Type → Using Locale** and quarantine impossible calendar dates like `Feb 31` or `Month 13` (`DQ-S04`: 25 rows).',
+            ar: 'تغيير نوع التاريخ مباشرة على صيغ مختلطة (`DQ-S03` و `DQ-W07`) بيعكس اليوم والشهر أو يطلع Errors! استخدم دايماً **Using Locale**، واعزل التواريخ المستحيلة زي `Feb 31` (`DQ-S04`).',
           },
           {
-            en: 'Power Query M is strictly CASE-SENSITIVE (`"cairo"` != `"Cairo"`, `"Male"` != `"male"`), whereas DAX/VertiPaq ignores case! Always Trim -> Clean -> Capitalize Each Word / Lowercase BEFORE running Remove Duplicates or Group By—otherwise `"Cash "` and `"Cash"` stay separate groups.',
-            ar: 'لغة M في Power Query حساسة لحالة الحروف (Case-Sensitive) على عكس DAX! يعني "Cash" غير "cash"، و "Cash " غير "Cash". فلازم تعمل Trim و Clean وتوحد الحالة (Capitalize Each Word) قبل Remove Duplicates أو Group By.',
+            en: 'In `Raw_WebsiteTraffic.csv`, `DQ-W05` mixes `1`, `0`, `Y`, `N`, `TRUE`, `FALSE` across 4,200 rows. If you filter `BounceFlag = "1"` without normalizing first, raw Bounce Rate collapses from **41.0%** to **35.0%**! Likewise standardize `DeviceType` (`DQ-W04`: 2,001 casing/space variants → Mobile/Desktop/Tablet; `DQ-W03`: 280 nulls → `"Unknown"`) and flag `PageViews < Sessions` (`DQ-W02`).',
+            ar: 'في `Raw_WebsiteTraffic.csv`، مشكلة `DQ-W05` بتخلط بين `1/0/Y/N/TRUE` في 4,200 صف؛ لو عدّيت `"1"` بس، معدل الارتداد بينزل غلط من **41.0%** لـ **35.0%**! ونفس الكلام لـ `DeviceType` (`DQ-W04`: 2,001 اختلاف حروف ومسافات و `DQ-W03`: 280 قيمة فاضية نسميها `"Unknown"`).',
           },
           {
-            en: 'Upstream-to-Downstream Rule: Fix data quality upstream in Power Query (not with bloated DAX workarounds downstream), and NEVER cast phone numbers (`010...`) as Whole Number—keep them Text so the leading `0` survives.',
-            ar: 'قاعدة ذهبية: نضف الداتا بدري في المنبع (Upstream في Power Query) قبل ما توصل للموديل والـ DAX. وأوعى تحول رقم التليفون أو الـ ID لـ Number عشان الصفر اللي على الشمال هيطير!',
+            en: 'Power Query **M** is strictly case-sensitive (`Table.TransformColumns` ≠ `table.transformcolumns`). Trim headers (`"Total_Sales "` has a trailing space in `DQ-S21`) and flag extreme quantities (`DQ-S07`: > 99.9th percentile) without silently deleting flagged rows before verification (PQ Exercise 15).',
+            ar: 'لغة **M** حساسة جداً لحالة الحروف. نظّف أسماء الأعمدة من المسافات المخفية زي `"Total_Sales "` (`DQ-S21`)، وفي تمرين 15 علّم الكميات فوق المئين 99.9 (`DQ-S07`) من غير حذف صامت قبل المراجعة.',
           },
         ],
         codeLanguage: 'm',
         annotatedCode: [
           {
-            code: 'Table.TransformColumnTypes(Source, {{"birth_date", type date}}, "en-GB")',
+            code: 'CleanBounce = Table.TransformColumns(Prev, {{"BounceFlag", each if List.Contains({"1","Y","YES","TRUE"}, Text.Upper(Text.Trim(Text.From(_)))) then 1 else 0, Int64.Type}})',
             note: {
-              en: 'Parses both ISO and DD/MM/YYYY strings without US MM/DD errors.',
-              ar: 'بيفهم التواريخ البريطانية (يوم/شهر/سنة) و ISO من غير أخطاء.',
+              en: 'Fixes DQ-W05 across all 4,200 mixed rows so M42 Bounce Rate is accurate (41.0%).',
+              ar: 'يحل مشكلة DQ-W05 في الـ 4,200 صف المختلطين عشان M42 Bounce Rate يطلع دقيق (41.0%).',
             },
             highlight: 'emerald',
           },
           {
-            code: 'Table.TransformColumns(PrevStep, {{"payment_method", each Text.Proper(Text.Trim(_)), type text}})',
+            code: 'DedupSales = Table.Distinct(TrimmedHeaders)',
             note: {
-              en: 'Trim whitespace + normalize case BEFORE distinct grouping (collapses 12 -> 6 values).',
-              ar: 'شيل المسافات ووحد الحروف عشان 12 شكل للـ payment_method يرجعوا 6 بالظبط.',
+              en: 'Fixes DQ-S01 (14,034 → 13,854): removes 180 exact dupes WITHOUT deleting legitimate multi-line orders sharing an OrderID!',
+              ar: 'يحل DQ-S01 (14,034 → 13,854): يحذف 180 تكرار كامل بدون حذف سطور الأوردر متعدد المنتجات!',
             },
             highlight: 'cyan',
-          },
-        ],
-        traps: [
-          {
-            title: {
-              en: 'Trap: Running Remove Duplicates Before Trimming & Case Normalizing',
-              ar: 'فخ: عمل Remove Duplicates أو Group By قبل Trim وتوحيد الحروف',
-            },
-            explanation: {
-              en: 'Because M is case- and whitespace-sensitive, `"Cairo "` and `"cairo"` are treated as distinct keys and survive deduplication.',
-              ar: 'بسبب حساسية M للحروف والمسافات، "Cairo " و "cairo" هيتشافوا قيمتين مختلفتين وهيعملوا تكرار في جدول الـ Dimension يكسر العلاقة!',
-            },
           },
         ],
       },
       {
         id: 'pq-reshape-combine-staging',
-        deckRef: 'PBI PDF Slides 47–62',
+        deckRef: 'Nile · Staging, Anti-Join & Validation',
         title: {
-          en: 'Group By, Pivot/Unpivot, Merge (6 Joins) vs. Append, Duplicate/Reference & Staging',
-          ar: 'Group By و Unpivot، الدمج والإلحاق (Merge 6 Joins vs Append)، Duplicate vs Reference، وإعداد Enable Load',
+          en: 'Anti-Join Orphan Audits, Deduplication & Disabling Enable Load on Staging',
+          ar: 'فحص الأيتام بـ Left Anti Merge، إزالة التكرارات، وتعطيل Enable Load للاستعلامات المساعدة',
         },
         summary: {
-          en: 'Reshape wide spreadsheets with Unpivot Other Columns, combine years with Append, enrich horizontally with Merge (especially Left Anti for orphan checks), and disable Enable Load on staging queries.',
-          ar: 'فك الجداول العريضة بـ Unpivot Other Columns، اجمع السنين تحت بعض بـ Append، اربط الجداول بالعرض بـ Merge، واقفل Enable Load للجداول الوسيطة.',
+          en: 'Use **Left Anti Merge** to catch orphan foreign keys (`DQ-S15` ProductID 999, `DQ-S16` CustomerID C9999, `DQ-R03` orphan returns), deduplicate `DimProduct`/`DimCustomer` (`DQ-P05`, `DQ-C01`), and uncheck `Enable Load` on staging queries.',
+          ar: 'استخدم **Left Anti Merge** لاكتشاف المفاتيح اليتيمة (`ProductID 999` و `C9999` ومرتجعات بدون فاتورة `DQ-R03`)، وأزل التكرارات في جداول الأبعاد، وعطّل `Enable Load` للاستعلامات الوسيطة.',
         },
+        visualizerId: 'nile-pq-pipeline',
         deepWalkthrough: [
           {
-            en: 'Reshaping: Group By aggregates rows into summary tables. Transpose flips rows<->columns (needs Promote Headers after). Pivot turns row categories into columns. Unpivot Other Columns (select `Product`, right-click -> Unpivot Other Columns) turns `Jan..Dec` wide columns into clean `Attribute` + `Value` rows—and automatically handles new months like `Jan_2025`!',
-            ar: 'إعادة التشكيل: Group By للتجميع، Transpose بيقلب الصفوف أعمدة. والأهم: لما يكون عندك أعمدة شهور (Jan, Feb, Mar...)، اختار عمود الاسم واعمل Unpivot Other Columns عشان أي شهر جديد ينضاف مستقبلاً يتفك أوتوماتيك!',
+            en: 'Never deduplicate `FactSales` on `OrderID` alone! Nile has **2,729 multi-line orders** (13,291 valid lines across 10,001 distinct orders). Deduplicating on `OrderID` silently deletes legitimate product lines and destroys Net Revenue.',
+            ar: 'إوعى تعمل Remove Duplicates على `OrderID` في `FactSales`! في Nile عندنا **2,729 أوردر متعدد السطور** (13,291 سطر سليم في 10,001 أوردر فريد). إزالة التكرار على `OrderID` بتطير منتجات حقيقية وتضرب الإيراد!',
           },
           {
-            en: 'Combine Vertically vs. Horizontally: Append stacks identical-schema tables vertically (Lotus `fact_orders_2022_2023` 7,942 + `fact_orders_2024` 4,058 -> 12,000 rows; or Combine Files from Folder). Merge joins tables horizontally with 6 Join Kinds: Left Outer (keep all left), Right Outer, Full Outer, Inner (matches only), Left Anti (left rows with NO match — goldmine for finding orphan keys!), Right Anti.',
-            ar: 'الجمع الرأسي والأفقي: Append بيحط الجداول فوق بعض (زي 2022_2023 فوق 2024 يدونا 12,000 أوردر). أما Merge فبيربط جدولين بالعرض بـ 6 أنواع Join — وأخطرهم Left Anti Join اللي بيكشف الصفوف اليتيمة (Orphan Keys) اللي ملهاش مقابل في جدول تاني!',
+            en: 'Use **Left Anti** merge between Fact and Dimension tables to audit referential integrity before loading: catch `DQ-S15` (20 rows with `ProductID = 999`), `DQ-S16` (40 rows with invalid `CustomerID`), and `DQ-R03` (6 orphan returns in `Raw_Returns.csv`).',
+            ar: 'استخدم **Left Anti Merge** بين جداول Fact و Dimension لكشف الأيتام قبل التحميل: زي `DQ-S15` (20 سطر بـ `ProductID = 999`) و `DQ-S16` (40 سطر بـ `CustomerID` غير موجود) و `DQ-R03` (6 مرتجعات يتيمة).',
           },
           {
-            en: 'Duplicate vs. Reference & Staging: Duplicate copies M code independently; Reference points to the parent query output (downstream lineage). For staging queries only used inside an Append/Merge, uncheck `Enable load` (saves RAM & keeps Data Model clean) while keeping `Include in report refresh` ON (unless static archive). Also parameterize `FolderPath` so moving files does not break queries.',
-            ar: 'فرق مهم: Duplicate بينسخ الكود مستقل، أما Reference بياخد من مخرجات الجدول الأول. والجداول الوسيطة (Staging) اللي اتعملت عشان ندمجها بس لازم نقفل فيها Enable Load عشان متستهلكش رامات، بس نسيب Include in report refresh شغالة!',
-          },
-        ],
-        visualizerId: 'lotus-pq-pipeline',
-        keyTable: {
-          headers: ['Operation', 'Direction / Purpose', 'Key Detail'],
-          rows: [
-            ['Append / Folder Combine', 'Vertical (stack rows)', 'Matches column names; case-sensitive!'],
-            ['Merge (6 Joins)', 'Horizontal (enrich/audit)', 'Left Anti finds orphan FKs with zero match'],
-            ['Unpivot Other Columns', 'Wide -> Long (Tall)', 'Select ID cols, unpivot the rest -> future-proof'],
-            ['Duplicate vs. Reference', 'Query reuse', 'Duplicate = independent copy; Reference = linked output'],
-            ['Enable Load = OFF', 'Staging optimization', 'Hides intermediate table from RAM & Model'],
-          ],
-        },
-        traps: [
-          {
-            title: {
-              en: 'Trap: Turning Off "Include in Report Refresh" Instead of "Enable Load"',
-              ar: 'فخ: قفل Include in report refresh بدل Enable Load على جدول Staging',
-            },
-            explanation: {
-              en: 'If you disable `Include in report refresh` on a staging query referenced by `Fact_Orders`, clicking Refresh will serve stale cached rows! Keep Refresh ON, and uncheck `Enable load`.',
-              ar: 'لو قفلت Include in report refresh على جدول Staging مرتبط بـ Fact_Orders، الداتا مش هتتحدث لما تدوس Refresh! الصح تقفل Enable Load وتسيب Refresh شغالة.',
-            },
+            en: 'Disable **Enable Load** on intermediate staging/lookup queries so they refresh cleanly without bloating VertiPaq RAM or cluttering Report View.',
+            ar: 'عطّل **Enable Load** على الاستعلامات الوسيطة (Staging) عشان الـ Refresh يشتغل طبيعي من غير ما تزحم الذاكرة أو Report View.',
           },
         ],
       },
     ],
   },
 
-  /* ---------- MODULE 4: POWER BI SEC 2 - DATA MODELING ---------- */
+  /* ---------- MODULE 4: POWER BI SEC 2 - NILE STAR SCHEMA ---------- */
   {
     id: 'da-data-model',
     track: 'data-analysis',
     group: 'power-bi',
     order: 4,
-    badge: 'PBI Sec. 02',
+    badge: 'Nile · Sec. 02',
     title: {
-      en: 'Data Modeling & Star Schema Relationships',
-      ar: 'نمذجة البيانات والـ Star Schema (معمار البيانات في Power BI)',
+      en: 'Nile Retail Group Star Schema & Relationships',
+      ar: 'معمارية Star Schema والعلاقات في مشروع Nile Retail Group',
     },
     subtitle: {
-      en: 'Normalization, Fact vs. Dim, Star vs. Snowflake, Cardinality, Filter Propagation, Bi-Directional Trap, Ambiguity, Active/Inactive & Sort by Column',
-      ar: 'الفرق بين Fact و Dimension، الـ Star Schema، الـ Cardinality، اتجاه الفلتر، فخ Bi-Directional، العلاقات النشطة والخاملة (USERELATIONSHIP)، والترتيب بـ Sort by Column',
+      en: '4 Fact tables + 7 Dimensions, Order-Line grain vs. Order grain, Active vs. Inactive Role-Playing Dates, and Region Allocation limits',
+      ar: '4 جداول Fact و 7 Dimensions، مستوى السطر مقابل الأوردر، التواريخ النشطة والمتقطعة، وحدود ربط Region بالحملات',
     },
-    deckSource: 'Data Analysis (Power BI).pdf (Slides 63–98)',
+    deckSource: 'Nile Retail Group · Data_Model_Documentation.pdf (pp. 2–4)',
     sections: [
       {
-        id: 'dm-star-schema-lotus',
-        deckRef: 'PBI PDF Slides 63–76',
+        id: 'dm-star-schema-nile',
+        deckRef: 'Nile · Data Model Doc pp. 2–3',
         title: {
-          en: 'Fact vs. Dimension Tables, Normalization & Lotus 8-Table Star Schema',
-          ar: 'جداول Fact vs Dimension، التطبيع (Normalization)، وموديل لوتس الـ 8 جداول',
+          en: 'Nile Star Schema Grain: 4 Fact Tables & 7 Unique Dimensions',
+          ar: 'هيكل Star Schema في Nile: 4 جداول Fact و 7 جداول Dimensions فريدة',
         },
         summary: {
-          en: 'Star Schema separates numeric events (Fact tables with Foreign Keys) from descriptive attributes (Dimension tables with unique Primary Keys) for VertiPaq speed and clean DAX.',
-          ar: 'الـ Star Schema بيفصل الأرقام والأحداث (Fact Tables) عن الوصف والتصنيفات (Dimension Tables) — وده قلب الـ Performance والـ DAX الصح في Power BI.',
+          en: 'Separate events (`FactSales`, `FactReturns`, `FactWebsiteTraffic`, `FactMarketingCampaigns`, `FactCustomerInteractions`) from unique lookup dimensions (`DimDate`, `DimCustomer`, `DimProduct`, `DimStore`, `DimMarketingChannel`, `DimPayment`, `DimPromotion`).',
+          ar: 'افصل جداول الأحداث (`FactSales` و `FactReturns` و `FactWebsiteTraffic` و `FactMarketingCampaigns`) عن جداول الأبعاد ذات المفاتيح الفريدة لتحقيق سرعة VertiPaq ودقة DAX.',
         },
+        visualizerId: 'nile-star-schema',
         deepWalkthrough: [
           {
-            en: 'Normalization eliminates redundant text in OLTP databases, while BI/OLAP prefers denormalized Star Schema: Dimension tables hold "Who/What/Where/When" with a unique Primary Key (PK, no nulls, no dupes), and Fact tables hold "How much / How many" transactions with repeating Foreign Keys (FK).',
-            ar: 'في قواعد البيانات (OLTP) بنفك الجداول (Normalization) عشان نقلل التكرار، لكن في التحليل (BI) بنفضل Star Schema: جداول Dimension فيها الوصف بـ Primary Key فريد، وجداول Fact فيها الأحداث والأرقام بـ Foreign Keys متكررة.',
+            en: 'Every Fact table has a strict row **grain**: `FactSales` = one **order line** (`SalesID` unique, `OrderID` repeats across 2,729 multi-line orders); `FactWebsiteTraffic` = one **session group row** (`Sessions` summed, not counted as 1 per row!); `FactMarketingCampaigns` = one **campaign** (60 unique `CampaignID`s after fixing `DQ-M02`).',
+            ar: 'كل جدول Fact له **Grain** محدد: في `FactSales` الصف = **سطر منتج في أوردر** (`SalesID` فريد لكن `OrderID` بيتكرر في 2,729 أوردر)؛ في `FactWebsiteTraffic` الصف = **مجموعة جلسات** (لازم `SUM(Sessions)` مش `COUNTROWS`)؛ وفي `FactMarketingCampaigns` الصف = **حملة واحدة** (60 حملة بعد تنظيف `DQ-M02`).',
           },
           {
-            en: 'Star vs. Snowflake: A pure Star Schema links Dimensions directly to Fact tables (fast joins, simpler filter paths). A Snowflake chains Dimension -> Sub-dimension (e.g. Product -> Subcategory -> Category), adding extra join hops and slower visuals.',
-            ar: 'الفرق بين Star و Snowflake: في الـ Star كل الـ Dimensions بتوصل بالـ Fact مباشرة (أسرع بكتير). في الـ Snowflake الـ Dimension بيتقسم لجداول أصغر ورا بعض، وده بيبطأ الاستعلامات.',
-          },
-          {
-            en: 'Lotus Egypt 8-Table Model: 5 Dimensions (`Dim_Customers`, `Dim_Products`, `Dim_Stores`, `Dim_Employees`, `Dim_Date` 1,096 days 2022–2024) + 3 Fact tables (`Fact_Orders`, `Fact_Order_Details`, `Fact_Returns`), plus a dedicated `_Measures` table.',
-            ar: 'موديل لوتس مصر فيه 8 جداول: 5 Dimensions (العملاء، المنتجات، الفروع، الموظفين، التاريخ 1,096 يوم) + 3 Fact Tables (الأوردرات، تفاصيل الأوردر، المرتجعات) + جدول _Measures.',
-          },
-        ],
-        visualizerId: 'lotus-star-schema',
-        keyTable: {
-          headers: ['Concept', 'Dimension Table', 'Fact Table'],
-          rows: [
-            ['Role', 'Descriptive context (Who, What, Where, When)', 'Measurable events / transactions (Sales, Qty, Returns)'],
-            ['Key Type', 'Primary Key (PK) — 100% unique, non-null', 'Foreign Keys (FK) — repeating across rows'],
-            ['Shape', 'Wide (many attributes), fewer rows', 'Narrow (keys + numbers), millions of rows'],
-            ['Filter Flow', 'Sends filters downstream (1 side)', 'Receives filters (* side)'],
-          ],
-        },
-        traps: [
-          {
-            title: {
-              en: 'Trap: One Flat Giant Table Instead of Star Schema',
-              ar: 'فخ: دمج كل الملفات في جدول واحد كبير (Flat Table) بدل Star Schema',
-            },
-            explanation: {
-              en: 'A single giant table bloats memory with repeated customer/product text, breaks multi-fact modeling (Orders vs. Returns), and causes incorrect totals when order-level shipping mixes with line-item details.',
-              ar: 'الجدول الواحد الكبير بيكرر أسماء العملاء والمنتجات ملايين المرات ويدمر الرامات، وميقدرش يفصل بين Grain الأوردر و Grain تفاصيل المنتج أو المرتجعات!',
-            },
+            en: 'Because `OrderID` repeats in `FactSales`, you CANNOT create a clean `1:*` relationship from `FactSales[OrderID]` to `FactReturns[OrderID]`! Connect both Fact tables to shared Dimensions (`DimDate`, `DimProduct`, `DimCustomer`) instead.',
+            ar: 'لأن `OrderID` متكرر في `FactSales`، ممنوع تربط `FactSales` بـ `FactReturns` مباشرة بـ `OrderID` كطرف فريد! اربط الاثنين بجداول الأبعاد المشتركة (`DimDate` و `DimProduct` و `DimCustomer`).',
           },
         ],
       },
       {
         id: 'dm-cardinality-filter-ambiguity',
-        deckRef: 'PBI PDF Slides 77–90',
+        deckRef: 'Nile · Data Model Doc p. 3',
         title: {
-          en: 'Cardinality, Filter Propagation, Bi-Directional Trap & Ambiguity',
-          ar: 'العلاقات (Cardinality)، اتجاه الفلتر، فخ Bi-Directional، وتعارض المسارات (Ambiguity)',
+          en: 'Single-Direction 1:* Filtering & Why FactMarketingCampaigns Has No Region',
+          ar: 'الفلترة أحادية الاتجاه 1:* ولماذا جدول الحملات بدون عمود Region',
         },
         summary: {
-          en: 'Filters flow strictly downstream from the 1-side (Dimension) to the *-side (Fact). Turning on Bi-Directional filtering solves nothing cleanly—it introduces double-counting and circular ambiguity.',
-          ar: 'الفلتر بيمشي في اتجاه واحد من الـ 1 (Dimension) للـ * (Fact). تشغيل Both / Bi-Directional فخ كبير بيعمل Double Counting وغموض في المسارات!',
+          en: 'Enforce single-direction `1:*` filters from Dimensions downstream to Facts. Never enable Bi-Directional filtering blindly, and recognize that `FactMarketingCampaigns` has NO `Region` key.',
+          ar: 'التزم بالفلترة أحادية الاتجاه `1:*` من الـ Dimension للـ Fact، وتجنّب Bi-Directional العشوائي، وتذكر دائماً إن جدول `FactMarketingCampaigns` مفيهوش عمود `Region`.',
         },
         deepWalkthrough: [
           {
-            en: 'Cardinality types: One-to-Many (`1:*`, standard Dim -> Fact), One-to-One (`1:1`, rare, usually merge), Many-to-Many (`*:*`, avoid unless bridge table/intentional), Many-to-One (`*:1`, reverse perspective of `1:*`).',
-            ar: 'أنواع الـ Cardinality: الأفضل والأساسي هو 1:* (من Dimension لـ Fact). تجنب *:* إلا بجدول وسيط (Bridge Table)، ولو لقيت 1:1 غالباً ادمجهم في Power Query.',
+            en: 'Filters flow strictly downstream from the `1`-side (Dimension) to the `*`-side (Fact). Turning on Bi-Directional filtering across multi-fact models creates ambiguous paths and double-counting traps.',
+            ar: 'الفلاتر بتمشي في اتجاه واحد من طرف `1` (Dimension) لطرف `*` (Fact). تشغيل Bi-Directional بين جداول Fact متعددة بيخلق مسارات غامضة (Ambiguous Paths) وتضخيم للأرقام.',
           },
           {
-            en: 'Single-Direction Propagation: Selecting `Region = "Cairo"` in `Dim_Stores` filters `Fact_Orders` downstream, but filtering `Fact_Orders` does NOT filter `Dim_Customers` upstream! Never turn on `Both` (Bi-Directional) casually: in Lotus, if an order contains both Clothing and Electronics, `Both` propagates filters back across `Dim_Products` and double-counts order totals!',
-            ar: 'اتجاه الفلتر بيمشي لتحت (Downstream) من الـ 1 للـ * بس! إوعى تفتح Cross Filter Direction = Both عشان تخلي Fact تفلتر Dimension: لو أوردر واحد فيه هدوم وإلكترونيات، الـ Both هيرجع الفلتر ويعد الفاتورة مرتين (Double Counting)!',
-          },
-          {
-            en: 'Model Ambiguity: In Lotus, `Dim_Stores` connects directly to `Fact_Orders` AND indirectly via `Dim_Stores -> Dim_Employees -> Fact_Orders` (a diamond/triangle path). Power BI blocks two active paths to avoid ambiguity—keep `Dim_Stores -> Dim_Employees` inactive or remove it so Store always filters Orders cleanly.',
-            ar: 'تعارض المسارات (Ambiguity): في لوتس لو Dim_Stores موصل مباشرة بـ Fact_Orders وكمان موصل عبر Dim_Employees -> Fact_Orders، بيعمل مسارين (Triangle)! Power BI بيمنع مسارين نشطين عشان الداتا متتضربش، فبنخلي المسار غير المباشر Inactive.',
-          },
-        ],
-        traps: [
-          {
-            title: {
-              en: 'Trap: Using Bi-Directional Relationships Instead of CROSSFILTER() or Measure Logic',
-              ar: 'فخ: فتح Bi-Directional دائم في الموديل بدل استخدام CROSSFILTER في DAX',
-            },
-            explanation: {
-              en: 'Permanent `Both` relationships corrupt unrelated visuals and risk circular dependency errors. If you truly need Dim-to-Dim filtering for one KPI (e.g., distinct products sold per store), keep the relationship Single and wrap that single measure in `CALCULATE(..., CROSSFILTER(..., Both))`.',
-              ar: 'لو محتاج فلتر عكسي في KPI واحد بس، سيب العلاقة Single في الموديل واستخدم CROSSFILTER جوه CALCULATE في الـ Measure ده لوحده!',
-            },
+            en: 'In Nile’s schema, `Region` lives in `DimCustomer` and `DimStore`, NOT in `FactMarketingCampaigns`. Filtering Page 6 by `Region = MENA` filters `Campaign Revenue` (via `FactSales → DimCustomer`), while `ActualSpend` stays unfiltered unless you document an explicit allocation rule!',
+            ar: 'في موديل Nile، الـ `Region` موجود في `DimCustomer` و `DimStore` بس مش موجود في `FactMarketingCampaigns`! يعني فلترة صفحة 6 بـ `MENA` بتفلتر الإيراد لكن ما بتفلترش `ActualSpend` مباشرة — لازم توضّح قاعدة التوزيع وحدود المقارنة للمدير.',
           },
         ],
       },
       {
         id: 'dm-inactive-dates-hygiene',
-        deckRef: 'PBI PDF Slides 91–98',
+        deckRef: 'Nile · Role-Playing Dates & Date Table',
         title: {
-          en: 'Active vs. Inactive Dates (USERELATIONSHIP), Hiding FKs, Data Categories & Sort by Column',
-          ar: 'التواريخ الخاملة (USERELATIONSHIP)، إخفاء الـ FKs، تصنيف الخرائط، والترتيب بـ Sort by Column',
+          en: 'Mark as Date Table (2015–2026), Fiscal Year Jul–Jun & Inactive Role-Playing Dates',
+          ar: 'تعريف DimDate (2015–2026)، السنة المالية يوليو–يونيو، والعلاقات المتقطعة',
         },
         summary: {
-          en: 'Between any two tables, only ONE active relationship can exist. Use dashed inactive relationships + USERELATIONSHIP for ReturnDate, hide FKs in Report View, and sort month names numerically.',
-          ar: 'بين أي جدولين مسموح بعلاقة واحدة نشطة (Active) بس! التواريخ التانية زي ReturnDate تبقى Inactive (خط متقطع) ونشغلها بـ USERELATIONSHIP، ونخفي الـ Foreign Keys.',
+          en: 'Mark `DimDate[FullDate]` as the official Date Table, keep `OrderDate` active and `ReturnDate`/`CampaignStartDate`/`InteractionDate` inactive (dashed), and activate them on demand with `USERELATIONSHIP`.',
+          ar: 'عرّف `DimDate[FullDate]` كجدول التاريخ الرسمي، خلي `OrderDate` نشط و `ReturnDate` متقطع (Inactive)، ونشّطه وقت الحاجة بـ `USERELATIONSHIP`.',
         },
         deepWalkthrough: [
           {
-            en: 'Role-Playing Dates: `Dim_Date` links to `Fact_Orders[order_date]` (Active, solid line) and also to `Fact_Returns[return_date]` or `ship_date` (Inactive, dashed line). To calculate returns by Return Date instead of Order Date, activate the dashed line inside `CALCULATE(..., USERELATIONSHIP(Fact_Returns[return_date], Dim_Date[date]))`.',
-            ar: 'جدول التاريخ بيتربط بـ order_date بخط متصل (Active)، ولو ارتبط بـ return_date بيبقى خط متقطع (Inactive). عشان تحسب المرتجعات بتاريخ الإرجاع مش تاريخ الأوردر، استخدم USERELATIONSHIP جوه CALCULATE!',
+            en: 'Only ONE active relationship can exist along a path between `DimDate` and each Fact table. In Nile’s reference model, `FactSales[OrderDate] → DimDate[FullDate]` is active (solid), while `FactReturns[ReturnDate]`, `FactMarketingCampaigns[CampaignStartDate]`, and `FactCustomerInteractions[InteractionDate]` are inactive (dashed).',
+            ar: 'في تصميم Nile المرجعي: علاقة `FactSales[OrderDate]` بـ `DimDate` نشطة (خط متصل)، بينما `ReturnDate` و `CampaignStartDate` و `InteractionDate` غير نشطة (خط متقطع) وتُفعّل بـ `USERELATIONSHIP`.',
           },
           {
-            en: 'Model Hygiene & Usability: 1) Hide all Foreign Keys (`customer_id`, `product_id`, `store_id` in Fact tables) so report builders cannot drag wrong ID columns into visuals. 2) Use Model Layouts to organize Fact/Dim diagrams cleanly. 3) Set Data Category (`City`, `Country`, `Latitude/Longitude`) for Maps.',
-            ar: 'نضافة الموديل: 1) اخفي كل الـ Foreign Keys في جداول الـ Fact عشان محدش يسحبهم بالغلط في الرسومات. 2) نظم الجداول في Model Layouts. 3) حدد Data Category للمدن والمحافظات عشان الخرايط تشتغل صح.',
-          },
-          {
-            en: 'Sort by Column Trap: By default, `month_name` sorts alphabetically (`April, August, December...`). Fix: select `month_name` in Data/Model view -> Sort by Column -> pick `month_number` (1–12). Also build Hierarchies (`Year -> Quarter -> Month -> Date` or `Category -> Subcategory -> Product`) for Drill Down!',
-            ar: 'فخ ترتيب الشهور: لو حطيت month_name في رسم بياني هيرتبهم أبجدياً (April, August, December)! لازم تقف على month_name وتختار Sort by Column -> month_number. وكمان اعمل Hierarchies للـ Drill Down.',
-          },
-        ],
-        codeLanguage: 'dax',
-        annotatedCode: [
-          {
-            code: 'Returns by Return Date = CALCULATE(COUNTROWS(Fact_Returns), USERELATIONSHIP(Fact_Returns[return_date], Dim_Date[date]))',
-            note: {
-              en: 'Temporarily switches the active date path from order_date to return_date.',
-              ar: 'بيفعل العلاقة المتقطعة بتاعة return_date لحظياً جوه المعادلة دي بس.',
-            },
-            highlight: 'cyan',
-          },
-        ],
-        traps: [
-          {
-            title: {
-              en: 'Trap: Aggregating Hidden/Unhidden Foreign Keys by Mistake',
-              ar: 'فخ: سحب Foreign Key من جدول Fact فيسمع كـ Sum أو Count غلط',
-            },
-            explanation: {
-              en: 'Numeric IDs like `store_id` auto-summarize as `Sum of store_id` if left visible! Hide all Fact FKs and set `Summarize By -> Don\'t summarize` on remaining IDs.',
-              ar: 'لو سيبت store_id ظاهر في الـ Fact، Power BI هيعمله Sum أوتوماتيك! اخفي الـ FKs واقفل الـ Summarization لأي ID.',
-            },
+            en: 'Mark `DimDate` as the Date Table (2015–2026, 4,383 days) so Time Intelligence functions work reliably, hide Foreign Keys in Report View, and remember Nile’s Fiscal Year runs **July 1 – June 30** (`"30/6"`).',
+            ar: 'فعّل Mark as Date Table على `DimDate` (2015–2026) عشان دوال الوقت تشتغل صح، أخفِ الـ Foreign Keys في Report View، وتذكر إن السنة المالية في Nile من **1 يوليو لـ 30 يونيو** (`"30/6"`).',
           },
         ],
       },
     ],
   },
 
-  /* ---------- MODULE 5: POWER BI SEC 3 - DAX & LOTUS KPIS ---------- */
+  /* ---------- MODULE 5: POWER BI SEC 3 - NILE 44 DAX MEASURES & WEB KPIS ---------- */
   {
     id: 'da-dax-kpis',
     track: 'data-analysis',
     group: 'power-bi',
     order: 5,
-    badge: 'PBI Sec. 03',
+    badge: 'Nile · Sec. 03',
     title: {
-      en: 'DAX Measures, Filter Context & Lotus Egypt KPIs',
-      ar: 'معادلات DAX، سياق الفلتر (Filter Context)، ومؤشرات لوتس مصر',
+      en: 'Nile DAX Library (M01–M44), Attribution & Web Analytics KPIs',
+      ar: 'مكتبة DAX لمشروع Nile (M01–M44)، قواعد الإسناد، ومؤشرات Web Analytics',
     },
     subtitle: {
-      en: 'M vs. DAX, Calc Column vs. Measure, Measure Table, Filter Context, Core Measure Tree, CALCULATE, Non-Additive Totals, ALL/REMOVEFILTERS, Iterators & Time Intelligence',
-      ar: 'الفرق بين M و DAX، الـ Calc Column vs Measure، جدول _Measures، سياق الفلتر، CALCULATE، لغز الإجمالي في DISTINCTCOUNT، دوال التكرار SUMX/RANKX، و SAMEPERIODLASTYEAR',
+      en: 'Net vs. Total Revenue, Cancelled exclusion, AOV vs. Line Avg, ROAS (2.14x) vs. ROI (-35.3%), Weighted Bounce Rate (M42), RANKX & Fiscal YTD',
+      ar: 'صافي مقابل إجمالي الإيراد، استبعاد الملغي، AOV، فخ ROAS مقابل ROI، معدل الارتداد الموزون بالجلسات (M42)، RANKX، و Fiscal YTD',
     },
-    deckSource: 'Data Analysis (Power BI).pdf (Slides 99–144)',
+    deckSource: 'Nile Retail Group · DAX_Measures_Library.md (44 Measures) & Marketing_KPI_Catalog.xlsx',
     sections: [
       {
         id: 'dax-context-measures-tree',
-        deckRef: 'PBI PDF Slides 99–122',
+        deckRef: 'Nile · DAX M01–M16 & M41–M44',
         title: {
-          en: 'M vs. DAX, Calc Column vs. Measure, Filter Context & Lotus Measure Tree',
-          ar: 'M vs DAX، العمود المحسوب vs المقياس (Measure)، سياق الفلتر، وشجرة مقاييس لوتس',
+          en: 'Core Sales, Cancelled Filter, AOV Grain & Session-Weighted Web KPIs (M41–M43)',
+          ar: 'المعادلات الأساسية، استبعاد Cancelled، دقة الـ AOV، ومؤشرات الويب الموزونة (M41–M43)',
         },
         summary: {
-          en: 'Calculated Columns evaluate row-by-row at refresh (consuming RAM), whereas Measures evaluate dynamically at query time under the active Filter Context ("every value is an island").',
-          ar: 'الـ Calculated Column بيتحسب صف بصف وقت الـ Refresh وياكل رامات، أما الـ Measure بيتحسب لحظياً على قد الفلتر المعروض قدامك (Filter Context — كل رقم جزيرة مستقلة).',
+          en: 'Exclude `OrderStatus <> "Cancelled"` consistently across M01–M06, divide sums for AOV (`$1,135.39`) and Margin (`30.2%`), and always weight Bounce Rate (`41.0%`) and Web Conversion (`1.86%`) by `Total Sessions`.',
+          ar: 'استبعد `OrderStatus <> "Cancelled"` في كل معادلات المبيعات، اقسم المجاميع لحساب AOV (`$1,135.39`) والـ Margin (`30.2%`)، ودايماً احسب Bounce Rate (`41.0%`) و Web Conversion (`1.86%`) موزونة بـ `Total Sessions`.',
         },
         deepWalkthrough: [
           {
-            en: 'M vs. DAX: M (Power Query) shapes/cleans tables BEFORE loading into the model. DAX analyzes/aggregates data ALREADY loaded into the model. Put Calculated Columns in M when possible; keep dynamic aggregations in DAX Explicit Measures inside a dedicated `_Measures = { 1 }` table (hide Column1!).',
-            ar: 'الفرق بين M و DAX: لغة M بتجهز وتنضف الجداول قبل التحميل، أما DAX بيحلل الداتا اللي جوه الموديل. وأوعى تعتمد على Implicit Measures (السحب المباشر) — اعمل Explicit Measures جوه جدول _Measures.',
+            en: 'Calculated Columns (`NetRevenue = Qty × UnitPrice × (1 - Discount)`) evaluate at refresh and consume RAM; Measures (`[Net Revenue]`, `[ROAS]`, `[Bounce Rate]`) evaluate dynamically under the active Filter Context. Store all measures in a dedicated `_Measures` table (Rubric Row 6 requires ≥30 verified measures).',
+            ar: 'الـ Calculated Column يتحسب وقت الـ Refresh ويستهلك RAM (زي عمود `NetRevenue`)؛ أما الـ Measure فيتحسب لحظياً حسب الفلاتر النشطة (زي `[Net Revenue]` و `[ROAS]` و `[Bounce Rate]`). نظّمهم في جدول `_Measures` منفصل (التقييم يطلب 30+ Measure سليم).',
           },
           {
-            en: 'Calc Column vs. Measure: Calculated Columns have Row Context, are stored in RAM, and should ONLY be used for slicer/axis categorization (e.g., `Price Tier`). Measures have Filter Context, use zero extra RAM, and respond dynamically to every slicer, row, and column ("every cell in a matrix is an independent island of filters").',
-            ar: 'الـ Calc Column ليه Row Context وبيتحفظ في الرامات (نستخدمه بس لو هنفلتر بيه في Slicer أو محور). الـ Measure ليه Filter Context ومبياخدش رامات، وكل خلية في الجدول بتتحسب لوحدها كجزيرة مستقلة حسب الفلاتر المطبقة عليها!',
+            en: 'Never confuse **Total Revenue** (`M02`: `$12.82M`, sums `TotalSales` incl. tax & shipping) with **Net Revenue** (`M01`: `$11.36M`, sums `NetRevenue` excl. tax, shipping & 519 cancelled lines worth `$408k`). And never compute AOV via `AVERAGE(FactSales[NetRevenue])` (`$854.34` line average!)—always use `DIVIDE([Net Revenue], [Total Orders])` = **`$1,135.39`**.',
+            ar: 'إوعى تخلط بين **Total Revenue** (`M02`: `$12.82M` شامل الضريبة والشحن) و **Net Revenue** (`M01`: `$11.36M` صافي بدون ضريبة وشحن وبدون 519 سطر ملغي بقيمة `$408k`). وإوعى تحسب AOV بـ `AVERAGE(NetRevenue)` (يطلع `$854.34` متوسط سطر غلط!) — الصح `DIVIDE([Net Revenue], [Total Orders])` = **`$1,135.39`**.',
           },
           {
-            en: 'Core Lotus DAX Rules: Always filter out cancelled orders (`Fact_Orders[order_status] <> "Cancelled"`) for Net Revenue! Use `DIVIDE(num, den, 0)` instead of `/` to prevent Divide-by-Zero errors. Compute `AOV = DIVIDE([Net Revenue], [Total Orders])` — NEVER `AVERAGE(Fact_Orders[total_amount])` if order grain/lines differ or ratios are involved.',
-            ar: 'قوانين لوتس في الـ DAX: إوعى تنسى استبعاد الأوردرات الملغية (`<> "Cancelled"`) في الـ Net Revenue! واستخدم `DIVIDE(a, b, 0)` بدل `/` عشان القسمة على صفر. والـ AOV بيتحسب بـ `DIVIDE([Net Revenue], [Total Orders])`!',
+            en: 'For **Group 5 Web Analytics KPIs**: each row in `FactWebsiteTraffic` holds a *count* of sessions (`Sessions`), not a single visit! Therefore `M42 Bounce Rate = DIVIDE(CALCULATE(SUM(Sessions), BounceFlag = 1), [Total Sessions])` = **41.0%** (session-weighted), NOT `AVERAGE(BounceFlag)` (40.5% unweighted). Similarly `M43 Website Conversion Rate` = **1.86%** (`7,130 / 383,496`).',
+            ar: 'لمؤشرات **Web Analytics KPI (جروب 5)**: كل صف في `FactWebsiteTraffic` بيمثل مجموعة جلسات (`Sessions`) مش جلسة واحدة! عشان كده `M42 Bounce Rate` لازم يكون موزون بالجلسات (`41.0%`) مش متوسط الصفوف `AVERAGE(BounceFlag)` (`40.5%`)، ونفس القاعدة لـ `M43 Website Conversion Rate` (`1.86%`).',
           },
         ],
         codeLanguage: 'dax',
         annotatedCode: [
           {
-            code: 'Total Orders = CALCULATE(DISTINCTCOUNT(Fact_Orders[order_id]), Fact_Orders[order_status] <> "Cancelled")',
+            code: 'Net Revenue = CALCULATE( SUM(FactSales[NetRevenue]), FactSales[OrderStatus] <> "Cancelled" )',
             note: {
-              en: 'DISTINCTCOUNT on OrderID (not COUNTROWS on Order_Details) prevents multi-item orders from counting twice.',
-              ar: 'استخدام DISTINCTCOUNT على order_id بدل عد سطور التفاصيل عشان الأوردر اللي فيه 5 منتجات يتعد أوردر واحد!',
+              en: 'M01: Excludes 519 cancelled lines ($408k) → $11.36M clean seed-42 Net Revenue.',
+              ar: 'M01: يستبعد 519 سطر ملغي ($408k) ليخرج صافي إيراد $11.36M.',
+            },
+            highlight: 'emerald',
+          },
+          {
+            code: 'Bounce Rate = DIVIDE( CALCULATE(SUM(FactWebsiteTraffic[Sessions]), FactWebsiteTraffic[BounceFlag] = 1), [Total Sessions] )',
+            note: {
+              en: 'M42: Session-weighted Bounce Rate (41.0% overall; Mobile 45.5%, Desktop 35.0%, Tablet 34.3%).',
+              ar: 'M42: معدل الارتداد الموزون بالجلسات (41.0% كلي؛ Mobile 45.5%، Desktop 35.0%، Tablet 34.3%).',
             },
             highlight: 'cyan',
-          },
-          {
-            code: 'Net Revenue = CALCULATE(SUMX(Fact_Order_Details, Fact_Order_Details[qty] * Fact_Order_Details[net_unit_price]), Fact_Orders[order_status] <> "Cancelled")',
-            note: {
-              en: 'Excludes cancelled orders and computes true net revenue after discounts.',
-              ar: 'بيستبعد الملغي ويحسب صافي الإيراد بعد الخصم بالمللي.',
-            },
-            highlight: 'emerald',
-          },
-          {
-            code: 'AOV = DIVIDE([Net Revenue], [Total Orders], 0)',
-            note: {
-              en: 'Safe ratio via DIVIDE; never average pre-aggregated ratios across groups.',
-              ar: 'نسبة آمنة بـ DIVIDE، وعمرنا ما ناخد AVERAGE لنسب محسوبة قبل كده.',
-            },
-            highlight: 'emerald',
-          },
-        ],
-        traps: [
-          {
-            title: {
-              en: 'Trap: Forgetting Order Status Filter or Averaging Percentages',
-              ar: 'فخ: نسيان استبعاد Cancelled أو حساب Average of Averages',
-            },
-            explanation: {
-              en: 'Summing `Cancelled` orders inflates Lotus revenue artificially. Similarly, averaging store profit margins directly (`AVERAGE`) ignores store volume—always recompute `DIVIDE(SUM(Profit), SUM(Revenue))`.',
-              ar: 'حساب المبيعات من غير استبعاد Cancelled بيدي أرقام وهمية! ونفس الكلام لو حسبت متوسط نسب الربح بالـ AVERAGE — لازم تقسم إجمالي الربح على إجمالي المبيعات.',
-            },
           },
         ],
       },
       {
         id: 'dax-calculate-all-iterators-time',
-        deckRef: 'PBI PDF Slides 123–144',
+        deckRef: 'Nile · DAX M12–M40 (Filter, Time & Attribution)',
         title: {
-          en: 'CALCULATE, Non-Additive Totals, ALL/REMOVEFILTERS, Iterators (SUMX/RANKX) & Time Intelligence',
-          ar: 'دالة CALCULATE، لغز الـ Totals في DISTINCTCOUNT، ALL/REMOVEFILTERS، SUMX/RANKX، و Time Intelligence',
+          en: 'Filter Modifiers (REMOVEFILTERS vs. ALLSELECTED), ROAS vs. ROI, RANKX & Fiscal YTD',
+          ar: 'تعديل السياق (REMOVEFILTERS vs ALLSELECTED)، فخ ROAS مقابل ROI، الترتيب بـ RANKX، و Fiscal YTD',
         },
         summary: {
-          en: 'CALCULATE modifies Filter Context; ALL/REMOVEFILTERS clear scoped filters for % of Total and RANKX; Iterators evaluate row-by-row without storing RAM columns; Time Intelligence uses VAR + SAMEPERIODLASTYEAR.',
-          ar: 'الـ CALCULATE هي ملكة تغيير سياق الفلتر. دالة ALL بتشيل الفلتر عشان تحسب % من الإجمالي أو RANKX، ودوال الـ X بتلف صف بصف من غير رامات، والـ Time Intelligence لازم بـ VAR و SAMEPERIODLASTYEAR.',
+          en: 'Use `REMOVEFILTERS(DimProduct)` instead of `ALL(FactSales)` so Date slicers stay active; keep Sales ROAS (`2.14x`) separate from Platform `AttributedRevenue` (`DQ-M01`); prove why `ROAS > 1` still yields `-35.3%` Marketing ROI; and pass `"30/6"` for Nile Fiscal YTD.',
+          ar: 'استخدم `REMOVEFILTERS(DimProduct)` بدل `ALL(FactSales)` للحفاظ على فلتر السنة؛ افصل ROAS (`2.14x`) عن `AttributedRevenue`؛ وأثبت ليه Marketing ROI سالب (`-35.3%`) رغم إن ROAS فوق 2!',
         },
+        visualizerId: 'nile-dax-context',
         deepWalkthrough: [
           {
-            en: 'CALCULATE & Filter Overwrite: `CALCULATE(<expr>, <filter1>, ...)` evaluates filter arguments and overwrites matching column filters in the current context. It is also the ONLY function that triggers Context Transition (turning Row Context inside an iterator into Filter Context).',
-            ar: 'دالة CALCULATE بتغير الـ Filter Context قبل ما تحسب المعادلة. وكمان هي الدالة الوحيدة اللي بتعمل Context Transition (بتحول سياق الصف جوه الـ X-functions لسياق فلتر).',
+            en: 'Using `ALL(FactSales)` inside a share denominator wipes filters from EVERY connected dimension—including `DimDate[Year]`! Use `REMOVEFILTERS(DimProduct)` for company product share (M12), or `ALLSELECTED(DimProduct)` for share of visible slicer selection (M13). Inside `RANKX`, always wrap the ranked column in `ALL(DimProduct[ProductName])` (M27) so every row doesn’t tie at Rank 1.',
+            ar: 'استخدام `ALL(FactSales)` في المقام بيمسح فلاتر كل الجداول المرتبطة ومنها فلتر السنة! الصح `REMOVEFILTERS(DimProduct)` لنسبة المنتج من الشركة (M12) أو `ALLSELECTED(DimProduct)` لنسبة المختار في السلايسر (M13). وفي `RANKX` لازم `ALL(DimProduct[ProductName])` وإلا كل منتج هياخد ترتيب 1.',
           },
           {
-            en: 'Why Matrix Totals Look "Wrong" (Non-Additive Measures): If Customer A bought in Jan AND Feb, `DISTINCTCOUNT(customer_id)` shows 1 in Jan, 1 in Feb, and **1** (NOT 2!) in the Grand Total! Power BI does NOT sum the rows above—it re-evaluates the measure at the Total island with no Month filter.',
-            ar: 'لغز الإجمالي الغلط (Non-Additive Measures): لو عميل اشترى في يناير وفبراير، DISTINCTCOUNT هيطلع 1 في يناير و 1 في فبراير و **1** في الـ Grand Total (مش 2)! لأن الـ Total جزيرة لوحدها بتحسب المعادلة على السنة كلها مش بتجمع الصفوف!',
+            en: 'Marketing Attribution (Rubric Row 7: 10 pts): `M36 ROAS = DIVIDE([Campaign Revenue], [Marketing Spend])` = `$2.05M / $957k` = **2.14x**. Using total company `[Net Revenue]` inflates ROAS to **11.86x**! Even more critical for Dr. Shady’s defense: `M37 Marketing ROI = DIVIDE([Campaign Profit] - [Spend], [Spend])` = `($619.6k - $957.5k) / $957.5k` = **-35.3%** — proving a campaign with ROAS > 2 can STILL lose money on first-order gross margin!',
+            ar: 'قواعد الإسناد (بند 7 في التقييم: 10 نقاط): `M36 ROAS = $2.05M / $957k = 2.14x` (لو قسمت إجمالي إيراد الشركة هيطلع 11.86x غلط!). والأهم في مناقشة د. شادي: `M37 Marketing ROI = ($619.6k - $957.5k) / $957.5k = -35.3%` — يعني حملة بـ ROAS أعلى من 2 ممكن تخسر على مستوى هامش الربح الأولي!',
           },
           {
-            en: 'ALL vs. REMOVEFILTERS vs. ALLSELECTED: Never write `ALL(Fact_Orders)` when computing Store `% of Total`—that wipes Date slicers too! Use `REMOVEFILTERS(Dim_Stores)` (or `ALL(Dim_Stores[store_name])`) to remove only the store filter while keeping Date/Region slicers active, or `ALLSELECTED` to respect visual-level selections.',
-            ar: 'فخ د. شادي في ALL: لو كتبت `ALL(Model)` أو `ALL(Fact_Orders)` عشان تحسب نسبة كل فرع، هتمسح فلتر السنة والمنطقة كمان! الصح تكتب `REMOVEFILTERS(Dim_Stores)` أو `ALLSELECTED`. ونفس الشيء في `RANKX(ALL(Dim_Products[product_name]), [Net Revenue])` — من غير ALL كل صف هياخد Rank 1!',
-          },
-          {
-            en: 'Iterators (`SUMX`, `AVERAGEX`, `RANKX`) loop row-by-row over a table, compute an expression, and aggregate in memory without storing a Calc Column. For Time Intelligence (`YoY Growth %`), ALWAYS store `[Net Revenue]` and `CALCULATE([Net Revenue], SAMEPERIODLASTYEAR(Dim_Date[date]))` in `VAR`s first, and beware Calendar Year vs. Fiscal Year (e.g., ending `"30/6"`).',
-            ar: 'دوال التكرار (`SUMX`, `AVERAGEX`, `RANKX`) بتلف صف بصف في الذاكرة وقت الحساب من غير ما تاكل رامات زي الـ Calc Column. وفي المقارنة السنوية (YoY)، خزن قيمة السنة الحالية والماضية في `VAR` مع `SAMEPERIODLASTYEAR`، وانتبه لو السنة المالية للشركة بتخلص في 30/6 مش 31/12!',
-          },
-        ],
-        visualizerId: 'lotus-kpi-story',
-        codeLanguage: 'dax',
-        annotatedCode: [
-          {
-            code: 'Store Share % = DIVIDE([Net Revenue], CALCULATE([Net Revenue], REMOVEFILTERS(Dim_Stores)), 0)',
-            note: {
-              en: 'Clears ONLY Dim_Stores so Date & Category slicers still filter the denominator.',
-              ar: 'بيمسح فلتر الفروع بس، فبيسيب فلتر التاريخ والتصنيف شغال طبيعي.',
-            },
-            highlight: 'emerald',
-          },
-          {
-            code: 'Product Rank = RANKX(ALL(Dim_Products[product_name]), [Net Revenue], , DESC, Dense)',
-            note: {
-              en: 'Without ALL(...), every single product row ranks #1 against itself!',
-              ar: 'لو نسيت ALL جوه RANKX، كل منتج هيقارن نفسه بنفسه ويطلع الأول (Rank = 1)!',
-            },
-            highlight: 'amber',
-          },
-          {
-            code: 'YoY Revenue % = VAR Curr = [Net Revenue] VAR Prev = CALCULATE([Net Revenue], SAMEPERIODLASTYEAR(Dim_Date[date])) RETURN DIVIDE(Curr - Prev, Prev)',
-            note: {
-              en: 'VAR caches both periods cleanly and avoids evaluating [Net Revenue] twice.',
-              ar: 'الـ VAR بيخزن القيمتين بنظافة ويمنع تكرار حساب الـ Measure مرتين.',
-            },
-            highlight: 'cyan',
-          },
-        ],
-        traps: [
-          {
-            title: {
-              en: 'Trap: Using FILTER(LargeFactTable, ...) Instead of Column Predicate & Mixing Organic Revenue in ROAS',
-              ar: 'فخ: استخدام FILTER(Fact_Orders, ...) البطيئة، أو خلط الأورجانيك جوه ROAS',
-            },
-            explanation: {
-              en: 'Passing `FILTER(Fact_Orders, ...)` forces a full row-by-row scan; use simple column predicates (`Fact_Orders[channel] = "Online"`) inside `CALCULATE`. Also, for Campaign ROAS, filter `NOT ISBLANK(Fact_Orders[campaign_id])` so organic revenue never inflates ad ROI!',
-              ar: 'بلاش `FILTER(Fact_Orders, ...)` على الجدول كله عشان بطيئة — اكتب الشرط على العمود مباشرة جوه CALCULATE. وفي حساب ROAS الحملات لازم تفلتر `NOT ISBLANK(campaign_id)` عشان مبيعات الأورجانيك متنفخش عائد الإعلان!',
-            },
+            en: 'Time Intelligence & Seasonality: Nile’s first sale is **June 2015** (partial ramp-up year—never compare 2016 vs. 2015 without flagging incomplete coverage!), November revenue averages **~1.9×** a normal month (so MoM is distorted by seasonality—read alongside YoY `M20`), and Fiscal YTD uses `TOTALYTD([Net Revenue], DimDate[FullDate], "30/6")` (`M18`).',
+            ar: 'الذكاء الزمني والموسمية: أول مبيعات في Nile كانت في **يونيو 2015** (سنة غير مكتملة، فحذار تقارن نمو 2016 بيها بدون تنويه!)، وشهر نوفمبر بيوصل **1.9×** الشهر العادي (فالـ MoM بيتأثر بالموسمية، اقرأه مع YoY)، والسنة المالية بتنتهي **30/6** (`TOTALYTD(..., "30/6")`).',
           },
         ],
       },
     ],
   },
 
-  /* ---------- MODULE 6: POWER BI SEC 4 - STORYTELLING & DASHBOARDING ---------- */
+  /* ---------- MODULE 6: POWER BI SEC 4 - 6-PAGE REPORT, WEB KPIS & DYNAMIC RLS ---------- */
   {
     id: 'da-storytelling',
     track: 'data-analysis',
     group: 'power-bi',
     order: 6,
-    badge: 'PBI Sec. 04',
+    badge: 'Nile · Sec. 04',
     title: {
-      en: 'Dashboard Design, Interactions & Executive Storytelling',
-      ar: 'تصميم الداشبورد، التفاعلات، وسرد القصة التنفيذية (PBI Sec. 04)',
+      en: 'Nile 6-Page Report Spec, Web Analytics Dashboard & Dynamic RLS',
+      ar: 'مواصفات تقرير Nile ذو الـ 6 صفحات، لوحة Web Analytics، والأمان الديناميكي RLS',
     },
     subtitle: {
-      en: '3 Key Questions, 6-Step Framework, Visual Selection, Filters vs. Slicers, Drill Down/Through, Interactions, Bookmarks, RLS (Static vs. Dynamic) & Lotus 4 Pages',
-      ar: 'الأسئلة الـ 3 قبل التصميم، إطار الـ 6 خطوات، اختيار الرسم الصح، الفلاتر vs السلايسر، Drill Down/Through، Edit Interactions، الـ Bookmarks، أمان RLS، وصفحات لوتس الـ 4',
+      en: 'All 6 required pages, Group 5 Web Analytics KPI deep-dive, conditional formatting thresholds, PII hygiene & UserAccess.csv View As testing',
+      ar: 'تفاصيل الـ 6 صفحات المطلوبة، لوحة Web Analytics KPI لجروب 5، قواعد التنسيق الشرطي، حماية الـ PII، واختبار RLS بـ View As',
     },
-    deckSource: 'Data Analysis (Power BI).pdf (Slides 145–187)',
+    deckSource: 'Nile Retail Group · Business_Requirements.docx (Sec. 6–8) & UserAccess.csv',
     sections: [
       {
         id: 'pbi-design-visual-matrix',
-        deckRef: 'PBI PDF Slides 145–160',
+        deckRef: 'Nile · Business Req. Sec. 7 (Pages 1–6)',
         title: {
-          en: '3 Key Questions, 6-Step Dashboard Framework & Visual Selection Matrix',
-          ar: 'الأسئلة الـ 3، خطوات بناء الداشبورد الـ 6، واختيار الرسم البياني الصح',
+          en: 'The 6 Required Nile Report Pages & Conditional Formatting Rules',
+          ar: 'خريطة الصفحات الـ 6 المطلوبة وقواعد التنسيق الشرطي والتفاعل',
         },
         summary: {
-          en: 'Great dashboards start BEFORE opening Report View: define Data Type, Communication Goal, and End User (Executive vs. Manager vs. Analyst), then pick the exact visual that reduces cognitive load.',
-          ar: 'الداشبورد الناجح بيبدأ قبل ما تفتح Power BI: حدد نوع الداتا، هدف القصة، ومين الـ End User (تنفيذي ولا مدير ولا محلل)، وبعدها اختار الرسمة اللي توصل المعنى في 3 ثواني.',
+          en: 'Rubric Row 8 (10 pts) requires all 6 focused pages with slicers, drill-through, custom tooltips, and exact conditional formatting thresholds (ROAS <1/1–2/>2, Return Rate >10%, Spend > Budget).',
+          ar: 'بند 8 في التقييم (10 نقاط) يطلب الـ 6 صفحات كاملة مع Slicers و Drill-through و Tooltips وتنسيق شرطي دقيق (ROAS و Return Rate > 10% وتجاوز الميزانية).',
+        },
+        keyTable: {
+          headers: ['Page', 'Core Visuals & Measures', 'Required Formatting / Defense Check'],
+          rows: [
+            ['1. Executive Overview', '5 KPI cards (Total Rev, Spend, ROAS, ROI, Customers), Monthly Line, Channel Bar & Matrix', 'ROAS <1 Red, 1–2 Amber, >2 Green; Spend slicer MUST NOT filter KPI cards; drill-through to P2'],
+            ['2. Campaign Performance', 'Campaign Table (Spend, Rev, ROAS, CPA, CTR, Conv), Spend vs ROAS Scatter, Ranked Bar', 'RANKX profitability; highlight Spend > Budget (26/60 campaigns); separate Platform AttributedRevenue'],
+            ['3. Customer Analytics', 'Segment Donut, New vs Returning Column, Retention/Churn Line, Cohort Matrix, CLV Bar', 'Drill-through uses CustomerID ONLY — exclude Names & Emails (PII rule!)'],
+            ['4. Sales & Products', 'Top 10 Products Bar, Category Profit, Best-Sellers Matrix, Return Rate KPI, Seasonality Line', 'Return Rate RED where >10% (Fashion = 13.8%!); Nov ≈ 1.9× seasonality peak'],
+            ['5. Digital Marketing (Web KPI)', 'Sessions Area, PageViews & Bounce KPIs, Conversion Funnel, Channel Bar, Device Donut', 'Session-weighted Bounce (41.0%); Mobile Paradox (57.4% traffic, 45.5% bounce, 1.16% conv)'],
+            ['6. Regional Performance', 'Geo Map, Regional Ranking, Revenue/Spend/ROAS comparison, Region → Country → City drill', 'Test Dynamic RLS via View As; reconcile MENA+NA+Europe = CEO ($11.36M); explain spend allocation'],
+          ],
         },
         deepWalkthrough: [
           {
-            en: 'Answer 3 Key Questions first: (1) Data Type (categorical, time series, geospatial, numeric), (2) Communication Goal (inform, compare, show trend/change, reveal relationships), (3) End User: Executives want high-level KPIs & exceptions (1-page view); Managers want department comparisons & drilldowns; Analysts want granular tables & ad-hoc slicing.',
-            ar: 'لازم تجاوب 3 أسئلة قبل أي رسمة: 1) نوع الداتا، 2) هدف الرسالة (مقارنة ولا ترند ولا علاقة)، 3) مين المستخدم: الـ Executive عايز KPIs سريعة، الـ Manager عايز مقارنات فروع وسبب المشكلة، والـ Analyst عايز جداول وتفاصيل.',
-          },
-          {
-            en: '6-Step Framework: (1) Understand Audience & Problem, (2) Define Core KPIs, (3) Sketch Wireframe (top-left = hero KPIs, middle = trends/drivers, bottom = detail), (4) Choose Right Visuals, (5) Apply Consistent Design & Color Hierarchy, (6) Add Interactivity & Test.',
-            ar: 'خطوات البناء الـ 6: افهم الجمهور والمشكلة -> حدد الـ KPIs -> ارسم Wireframe (أهم KPIs فوق شمال) -> اختار الرسم الصح -> وحد الألوان والخطوط -> ضيف التفاعل واختبره.',
-          },
-          {
-            en: 'Visual Selection Matrix: KPI Cards = single hero metric + MoM/YoY status; Line/Area = continuous time trends; Clustered/Stacked Bar = categorical comparison (horizontal bars for long labels!); Donut/Pie = strictly 3–5 slices max (never 15 categories!); Table/Matrix + Conditional Formatting = multi-metric comparisons & Top N; Filled/Bubble Map = geospatial regions.',
-            ar: 'خريطة اختيار الرسومات: KPI Card للرقم الرئيسي؛ Line Chart للـ Time Trends؛ Bar Chart لمقارنة الفئات (أفقي لو الأسماء طويلة)؛ Donut/Pie أقصى حاجة 3 لـ 5 شرائح بس مش 15 فئة! Matrix + Conditional Formatting للأرقام الكتيرة؛ Map للخرايط.',
-          },
-        ],
-        keyTable: {
-          headers: ['Goal / Need', 'Best Visual', 'Anti-Pattern to Avoid'],
-          rows: [
-            ['Time Trend (MoM / YoY)', 'Line or Area Chart', 'Pie Chart or unsorted Bar Chart'],
-            ['Compare 8+ Categories', 'Horizontal Bar Chart (sorted)', '12-slice Pie/Donut Chart'],
-            ['Part-of-Whole (3–5 items)', 'Donut Chart or 100% Stacked Bar', '3D Pie or too many tiny slices'],
-            ['Headline KPI + Variance', 'New KPI Card + Callout + Reference Label', 'Raw table cell buried at bottom'],
-            ['Multi-KPI Branch Audit', 'Matrix + Conditional Formatting', '5 separate unaligned tables'],
-          ],
-        },
-        traps: [
-          {
-            title: {
-              en: 'Trap: Using a Pie/Donut Chart for 10+ Products or Time Series',
-              ar: 'فخ: استخدام Pie Chart لـ 10 منتجات أو لشهور السنة',
-            },
-            explanation: {
-              en: 'Human eyes cannot judge slight angle differences across 10+ slices or track chronological motion around a circle. Cap Donut charts at 3–5 categories; use Bar for ranking and Line for time.',
-              ar: 'العين البشرية مبتعرفش تقارن زوايا كتيرة في الـ Pie Chart ولا تقرأ الزمن في دايرة! أقصى عدد شرائح 3–5، وأي مقارنة فئات تروح Bar، وأي زمن يروح Line.',
-            },
+            en: 'Open the dedicated **Project Dashboards** tab in this hub to interactively explore both the **Group 5 Web Analytics KPI Dashboard** and all **6 Nile Report Pages** with live slicers and real seed-42 figures.',
+            ar: 'افتح تبويب **لوحات المشروع (Project Dashboards)** هنا في المنصة عشان تستكشف تفاعلياً **لوحة Web Analytics KPI (جروب 5)** وكل الـ **6 صفحات لتقرير Nile** بالأرقام الحقيقية من seed 42.',
           },
         ],
       },
       {
         id: 'pbi-interactivity-bookmarks-rls',
-        deckRef: 'PBI PDF Slides 161–174',
+        deckRef: 'Nile · Business Req. Sec. 6 & UserAccess.csv',
         title: {
-          en: 'Filters vs. Slicers, Drill Down/Through, Edit Interactions, Bookmarks & RLS',
-          ar: 'الفلاتر vs السلايسر، Drill Down/Through، Edit Interactions، Bookmarks، وأمان RLS',
+          en: 'PII Protection, Static + Dynamic RLS (UserAccess.csv) & View As Proof',
+          ar: 'حماية بيانات العملاء (PII)، الأمان الثابت والديناميكي RLS، وإثبات الاختبار بـ View As',
         },
         summary: {
-          en: 'Master all 3 Filter scopes, the 4 Drill arrows, Cross-Highlight vs. Filter interactions, Reset/Insight Bookmarks, and Row-Level Security (Static vs. Dynamic USERPRINCIPALNAME).',
-          ar: 'اتحكم في نطاقات الفلتر الـ 3، أسهم الـ Drill الـ 4، تفاعل الرسومات مع بعض (Edit Interactions)، أزرار الـ Bookmarks، وتأمين الداتا بـ RLS (Static vs Dynamic).',
+          en: 'Exclude customer names and emails from viewer reports, implement both Static and Dynamic RLS (`USERPRINCIPALNAME()` mapped to `03_Security/UserAccess.csv`), and prove every role via **View As** (Rubric Row 9: 5 pts).',
+          ar: 'استبعد أسماء وإيميلات العملاء من تقرير المشاهدين، طبّق Static و Dynamic RLS باستخدام `USERPRINCIPALNAME()` وجدول `UserAccess.csv`، وأثبت كل دور بـ **View As** (بند 9: 5 نقاط).',
         },
         deepWalkthrough: [
           {
-            en: 'Filters Pane has 3 scopes (Visual-level, Page-level, Report-level) and 3 types (Basic, Advanced, Top N). Slicers sit on the canvas (List, Dropdown, Tile, Between) — use `Apply all slicers` + `Clear all slicers` buttons on heavy models so users set 4 slicers before triggering queries!',
-            ar: 'الـ Filters Pane ليها 3 مستويات (Visual, Page, Report) و 3 أنواع (Basic, Advanced, Top N). أما الـ Slicers فبتظهر على الصفحة للمستخدم (Dropdown, Tile, Between)، ولو الموديل تقيل حط زرار Apply All Slicers عشان ميحملش مع كل كليك.',
+            en: 'Hiding a filter in the Filters Pane (eye icon) or hiding a column is UI-only—NOT data security! Rubric Row 9 awards full 5/5 points only when BOTH Static and Dynamic RLS are configured AND verified via **Modeling → View As**.',
+            ar: 'إخفاء فلتر بعلامة العين في Filters Pane أو إخفاء عمود ده مجرد واجهة مش أمان! بند 9 يعطي الدرجة الكاملة (5/5) فقط عند تطبيق Static + Dynamic RLS واختبارهم فعلياً بـ **View As**.',
           },
           {
-            en: 'Drill Down vs. Drillthrough: On a Hierarchy (`Year -> Quarter -> Month`), the 4 Drill arrows let you go to the next level, expand all down one level (`2023 Q1..`), or drill a single bar. Drillthrough creates a dedicated detail page (e.g., Store Detail) where right-clicking any store jumps straight to its filtered deep-dive.',
-            ar: 'الـ Drill Down بينزلك جوه نفس الرسمة (سنة -> ربع سنة -> شهر)، أما الـ Drillthrough فبينقلك لصفحة تفاصيل تانية بالكامل مفلترة على الفرع أو العميل اللي عملت عليه كليك يمين!',
-          },
-          {
-            en: 'Edit Interactions: By default, clicking a Bar chart *cross-highlights* other visuals instead of *cross-filtering* them (which leaves confusing faded bars). Switch key interactions to `Filter`—and set `None` on Headline KPI Cards that must stay fixed as benchmarks! Pair Bookmarks with Selection Pane to build a 1-click "Reset Filters" button and an "Executive Insight" toggle, plus Page Navigator for multi-page navigation.',
-            ar: 'في Edit Interactions: الافتراضي إن الضغط على رسمة بيعمل Highlight باهت لباقي الرسومات. حوله لـ Filter عشان الرسم يترتب بنظافة، واعمله None على الـ KPI Cards الثابتة لو مش عايزها تتغير! واستخدم Bookmarks لزرار Reset Filters، و Page Navigator للتنقل.',
-          },
-          {
-            en: 'Row-Level Security (RLS): Restricts which rows a user sees via `Modeling -> Manage Roles`. Static RLS hardcodes `[region] = "Cairo"` per role; Dynamic RLS uses `[email] = USERPRINCIPALNAME()` against a permissions table so 1 role serves hundreds of reps. ALWAYS verify roles locally with `View As` before publishing to Power BI Service!',
-            ar: 'أمان البيانات RLS: بتعمل Roles من Manage Roles. الـ Static RLS بيكتب شرط ثابت زي `[region] = "Cairo"`، أما الـ Dynamic RLS فبيستخدم `[email] = USERPRINCIPALNAME()` عشان موظف المبيعات يشوف منطقته بس. وإوعى تنسى تختبرها بـ View As!',
-          },
-        ],
-        traps: [
-          {
-            title: {
-              en: 'Trap: Publishing RLS Without Testing "View As" or Relying on Hidden Filters as Security',
-              ar: 'فخ: الاعتماد على إخفاء الفلاتر في الـ Filters Pane كأنه أمان (Security)',
-            },
-            explanation: {
-              en: 'Hiding a page filter or slicer is NOT security—users who export data or use Q&A/Analyze in Excel can still read restricted rows. Only Row-Level Security (RLS) enforced in the model protects sensitive regional/employee data.',
-              ar: 'إخفاء فلتر من الـ Filters Pane مش أمان خالص! أي حد يقدر يشوف الداتا في الـ Export. الحماية الحقيقية بتيجي من RLS في الموديل واختبارها بـ View As.',
-            },
+            en: '`03_Security/UserAccess.csv` defines 10 unique users across 5 roles: CEO (`adel.fahmy@nileretail.com` → `$11.36M`, 100%), Marketing Director (`All`), 3 Regional Managers (MENA `58.4%`, North America `22.4%`, Europe `19.3%`), 3 Country Managers (Egypt `33.3%`, UAE `11.7%`, Germany `10.1%`), and 2 Channel-Scoped Marketing Analysts (Paid Channels 2,3,4 → `31.1%`; Organic Channels 5,6 → `15.5%`).',
+            ar: 'جدول `03_Security/UserAccess.csv` فيه 10 مستخدمين عبر 5 أدوار: CEO (يشوف 100% = `$11.36M`)، Marketing Director، 3 مدراء مناطق (MENA `58.4%` و NA `22.4%` و Europe `19.3%`)، 3 مدراء دول (مصر `33.3%` والإمارات `11.7%` وألمانيا `10.1%`)، و2 محللين مقيّدين بالقنوات (Paid 2,3,4 و Organic 5,6).',
           },
         ],
       },
       {
-        id: 'pbi-lotus-4pages-mobile',
-        deckRef: 'PBI PDF Slides 175–187',
+        id: 'pbi-nile-defense-rubric',
+        deckRef: 'Nile · Assessment Rubric (100 pts / 10% Course)',
         title: {
-          en: 'Lotus Egypt 4-Page Architecture, Storytelling Narrative & Mobile Layout',
-          ar: 'معمارية صفحات لوتس مصر الـ 4، السرد القصصي، ونسخة الموبايل (Mobile Layout)',
+          en: 'Nile 9-Row Grading Rubric & 22 Business Challenges Defense Strategy',
+          ar: 'جدول تقييم مشروع Nile (100 نقطة) واستراتيجية الدفاع عن الـ 22 سؤال بزنس',
         },
         summary: {
-          en: 'Structure the Lotus Egypt report across 4 focused pages—Executive Overview, Stores & Regions, Products & Categories, Customers & Returns—plus an interactive Mobile Layout.',
-          ar: 'تقسيم تقرير لوتس مصر لـ 4 صفحات منظمة كل صفحة ليها قصة وسؤال بتجاوب عليه، ومعاها Mobile Layout مخصص للمديرين على الموبايل.',
+          en: 'Target ≥90% of the 70 DQ issues (≥63 IDs), ≥30 clean DAX measures, all 6 report pages, verified Static+Dynamic RLS, and ≥15 defended business questions with a 2-page Executive Memo.',
+          ar: 'استهدف ≥90% من الـ 70 مشكلة جودة (≥63 ID)، و ≥30 معادلة DAX سليمة، والـ 6 صفحات كاملة، و RLS مختبر، والإجابة المدعومة بالدليل على ≥15 سؤال بزنس مع مذكرة تنفيذية من صفحتين.',
         },
         deepWalkthrough: [
           {
-            en: 'Page 1 — Executive Overview: Headline KPI Cards (Net Revenue, Total Orders, AOV, Return Rate %), Revenue & Orders trend over 2022–2024, Channel split (In-Store vs. Online), and concise Executive Takeaways.',
-            ar: 'صفحة 1 (Executive Overview): أهم 4 KPI Cards فوق، الترند الزمني 2022–2024، مقارنة القنوات (Online vs In-Store)، وملخص تنفيذي سريع.',
+            en: 'In Dr. Shady’s defense, never just read a chart number ("Mobile bounce is 45.5%"). Always structure every defense answer across 4 pillars: **(1) Conceptual/Statistical Intuition (35%)**, **(2) Business Impact & Concrete Action (30%)**, **(3) Exact Nile Data/DAX Precision (20%)**, and **(4) Edge-Case & Trap Resistance (15%)**.',
+            ar: 'في مناقشة د. شادي، إوعى تقرأ الرقم وتسكت! دايماً ابني ردك على الـ 4 محاور: **(1) الفهم الإحصائي والمفاهيمي (35%)**، **(2) أثر القرار على البزنس والتوصية العملية (30%)**، **(3) دقة أرقام ومعادلات Nile في الـ DAX (20%)**، و **(4) تجنب الأفخاخ والحالات الطرفية (15%)**.',
           },
           {
-            en: 'Page 2 — Stores & Regions: Geospatial Map + Store Ranking (`RANKX`), regional performance comparison, and Drillthrough target for store-level coaching.',
-            ar: 'صفحة 2 (Stores & Regions): خريطة المحافظات والفروع، ترتيب الفروع بـ RANKX، وتحديد الفروع المتأخرة عشان المدير ياخد قرار.',
-          },
-          {
-            en: 'Page 3 — Products & Categories: Category -> Subcategory -> Product hierarchy matrix, Top/Bottom N products, discount impact on margin, and Return Rate by category.',
-            ar: 'صفحة 3 (Products & Categories): شجرة التصنيفات مع Drill Down، أعلى وأقل المنتجات، وتأثير الخصومات والمرتجعات على كل فئة.',
-          },
-          {
-            en: 'Page 4 — Customers & Returns: Cohort/Demographics breakdown, Return lag insight (Lotus returns average 7.2 days, min 1d, max 14d), and Mobile Layout (`View -> Mobile layout`) for single-column scrolling on executive phones.',
-            ar: 'صفحة 4 (Customers & Returns): تحليل العملاء والمرتجعات (اللي متوسط وقتها 7.2 يوم بحد أقصى 14 يوم)، وتجهيز نسخة Mobile Layout عمودية للمديرين.',
-          },
-        ],
-        traps: [
-          {
-            title: {
-              en: 'Trap: Cramming 18 Visuals onto 1 Page Instead of 4 Narrative Pages',
-              ar: 'فخ: حشر 18 رسمة في صفحة واحدة بحجة "كله قدام المدير"',
-            },
-            explanation: {
-              en: 'Overcrowded pages overload cognitive memory AND fire 18 simultaneous DAX queries, making the report sluggish. Split by analytical question into 4 clean pages + Drillthrough.',
-              ar: 'الصفحة المزحومة بتشتت المدير وبتبعت 18 استعلام DAX في نفس اللحظة فالتقرير يهنّج! اقسم التقرير لصفحات مركزة كل صفحة بتجاوب على سؤال قرار واحد.',
-            },
+            en: 'Remember the 2-page Executive Memo deliverable: state the recommended marketing budget decision (e.g., fix the `-35.3%` profit ROI and `45.5%` Mobile bounce before scaling paid spend), state your confidence level, and flag which DQ issues (like `DQ-S05` unattributed campaign orders or `DQ-M01` platform revenue discrepancy) could shift the decision.',
+            ar: 'تذكر المذكرة التنفيذية (صفحتين): اكتب قرار الميزانية المقترح بوضوح (عالج الـ ROI السالب `-35.3%` وارتداد الموبايل `45.5%` قبل زيادة الصرف)، وحدد مستوى الثقة، واذكر مشاكل الجودة اللي ممكن تغيّر القرار زي `DQ-S05` و `DQ-M01`.',
           },
         ],
       },

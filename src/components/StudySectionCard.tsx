@@ -1,14 +1,33 @@
 import React from 'react';
 import { CheckCircle2, Circle, AlertTriangle, Lightbulb, Sparkles } from 'lucide-react';
-import { Lang, StudySection } from '../types';
+import { Lang, StudySection, VisualizerId } from '../types';
 import { RichText } from './RichText';
 import { CodeBlock } from './CodeBlock';
 import { ArrayOpsVisualizer, SllOpsVisualizer, DllOpsVisualizer } from './visualizers/Track1Visualizers';
 import {
-  LotusStarSchemaVisualizer,
-  LotusPqPipelineVisualizer,
-  LotusKpiStoryVisualizer,
+  NilePqPipelineVisualizer,
+  NileStarSchemaVisualizer,
+  NileDaxContextVisualizer,
 } from './visualizers/Track2Visualizers';
+import {
+  DaMeanMedianBalanceVisualizer,
+  DaDispersionStabilityVisualizer,
+  DaSkewZscoreCorrVisualizer,
+  DaKpiTreeVisualizer,
+} from './visualizers/Track2TheoryVisualizers';
+
+const VISUALIZER_REGISTRY: Record<VisualizerId, React.FC<{ lang: Lang }>> = {
+  'array-ops': ArrayOpsVisualizer,
+  'sll-ops': SllOpsVisualizer,
+  'dll-ops': DllOpsVisualizer,
+  'nile-pq-pipeline': NilePqPipelineVisualizer,
+  'nile-star-schema': NileStarSchemaVisualizer,
+  'nile-dax-context': NileDaxContextVisualizer,
+  'da-mean-median-balance': DaMeanMedianBalanceVisualizer,
+  'da-dispersion-stability': DaDispersionStabilityVisualizer,
+  'da-skew-zscore-corr': DaSkewZscoreCorrVisualizer,
+  'da-kpi-tree': DaKpiTreeVisualizer,
+};
 
 interface StudySectionCardProps {
   section: StudySection;
@@ -24,22 +43,9 @@ export const StudySectionCard: React.FC<StudySectionCardProps> = ({
   onToggleComplete,
 }) => {
   const renderVisualizer = () => {
-    switch (section.visualizerId) {
-      case 'array-ops':
-        return <ArrayOpsVisualizer lang={lang} />;
-      case 'sll-ops':
-        return <SllOpsVisualizer lang={lang} />;
-      case 'dll-ops':
-        return <DllOpsVisualizer lang={lang} />;
-      case 'lotus-star-schema':
-        return <LotusStarSchemaVisualizer lang={lang} />;
-      case 'lotus-pq-pipeline':
-        return <LotusPqPipelineVisualizer lang={lang} />;
-      case 'lotus-kpi-story':
-        return <LotusKpiStoryVisualizer lang={lang} />;
-      default:
-        return null;
-    }
+    if (!section.visualizerId) return null;
+    const VisualizerComponent = VISUALIZER_REGISTRY[section.visualizerId];
+    return <VisualizerComponent lang={lang} />;
   };
 
   return (

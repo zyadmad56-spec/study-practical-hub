@@ -19,7 +19,7 @@ export const TRACK1_QUESTIONS: PracticeQuestion[] = [
     options: [
       {
         id: 'a',
-        label: 'Works normally: Omar -> Ahmed -> Salma -> None',
+        label: 'Inserts Omar cleanly: `Omar -> Ahmed -> Salma -> None`',
         whyWrong: {
           en: '`self.head` was overwritten BEFORE saving the old head, so Ahmed and Salma are completely lost!',
           ar: 'المؤشر `self.head` اتغيّر قبل ما نحفظ العقدة القديمة، فـ Ahmed و Salma ضاعوا تماماً!',
@@ -27,26 +27,26 @@ export const TRACK1_QUESTIONS: PracticeQuestion[] = [
       },
       {
         id: 'b',
-        label: 'Loses Ahmed & Salma AND creates an infinite self-loop (`Omar -> Omar -> ...`)',
-      },
-      {
-        id: 'c',
-        label: 'Raises `AttributeError: NoneType has no attribute next`',
+        label: 'Raises `AttributeError` when assigning `new_node.next`',
         whyWrong: {
           en: '`new_node` is a valid `Node` object, so accessing `.next` does not raise an error — it silently points to itself!',
           ar: '`new_node` كائن سليم مش `None`، فمفيش Error هيطلع — لكنه هيعمل حلقة لا نهائية على نفسه!',
         },
       },
       {
+        id: 'c',
+        label: 'Orphans `Ahmed -> Salma` and forms self-loop `Omar -> Omar`',
+      },
+      {
         id: 'd',
-        label: 'Inserts Omar at the end instead of the beginning',
+        label: 'Appends `Omar` at the tail after `Ahmed -> Salma` instead',
         whyWrong: {
           en: 'No traversal happens here; `self.head` immediately becomes `new_node`.',
           ar: 'مفيش أي مرور على القائمة هنا؛ `self.head` اتغيّر فوراً لـ `new_node`.',
         },
       },
     ],
-    correctOptionId: 'b',
+    correctOptionId: 'c',
     hint: {
       en: 'Trace line 3 (`self.head = new_node`) first — what does `self.head` point to by the time line 4 executes?',
       ar: 'تتبع السطر 3 الأول (`self.head = new_node`) — لما نوصل للسطر 4، `self.head` بيكون بيشاور على إيه؟',
@@ -93,10 +93,6 @@ export const TRACK1_QUESTIONS: PracticeQuestion[] = [
     options: [
       {
         id: 'a',
-        label: 'Forward: `UrgentA, Job1, Job2` | Backward: `Job1, UrgentA`',
-      },
-      {
-        id: 'b',
         label: 'Forward: `UrgentA, Job1` | Backward: `Job2, Job1, UrgentA`',
         whyWrong: {
           en: '`tail` WAS moved back to `Job1`, so backward traversal starts at `Job1`, not `Job2`!',
@@ -104,23 +100,27 @@ export const TRACK1_QUESTIONS: PracticeQuestion[] = [
         },
       },
       {
-        id: 'c',
-        label: 'Both print `UrgentA, Job1` correctly',
+        id: 'b',
+        label: 'Forward: `UrgentA, Job1` | Backward: `Job1, UrgentA` cleanly',
         whyWrong: {
           en: '`Job1["next"]` still points to `Job2`, so forward traversal keeps walking right into `Job2`!',
           ar: 'مؤشر `Job1["next"]` لسه بيشاور على `Job2`، فالطباعة الأمامية هتكمل لحد `Job2`!',
         },
       },
       {
-        id: 'd',
-        label: 'Raises `KeyError` on `tail["prev"]`',
+        id: 'c',
+        label: 'Raises `KeyError` when reading `tail["prev"]` in `pop_back`',
         whyWrong: {
           en: 'All nodes have `"prev"` and `"next"` keys; no `KeyError` occurs.',
           ar: 'كل العقد فيها مفاتيح `"prev"` و `"next"` فمفيش `KeyError`.',
         },
       },
+      {
+        id: 'd',
+        label: 'Forward: `UrgentA, Job1, Job2` | Backward: `Job1, UrgentA`',
+      },
     ],
-    correctOptionId: 'a',
+    correctOptionId: 'd',
     hint: {
       en: 'Which pointer does `display_from_head()` follow (`next`), and which node does `display_from_tail()` start from (`tail`)?',
       ar: 'الطباعة للأمام بتتبع أي مؤشر (`next`)؟ والطباعة للخلف بتبدأ منين (`tail`)؟',
@@ -246,7 +246,7 @@ print(a.__pin)`,
     options: [
       {
         id: 'a',
-        label: 'Prints `1234`',
+        label: 'Prints `1234` cleanly from `a.__pin`',
         whyWrong: {
           en: 'It fails even before reaching `print` because `Account` is abstract!',
           ar: 'الكود هيوقف قبل ما يوصل لـ `print` أصلاً لأن `Account` كلاس مجرد!',
@@ -254,11 +254,11 @@ print(a.__pin)`,
       },
       {
         id: 'b',
-        label: 'Raises `TypeError` on `a = Account(1234)` because abstract classes with `@abstractmethod` cannot be instantiated',
+        label: 'Raises `TypeError` on `a = Account(1234)`',
       },
       {
         id: 'c',
-        label: 'Raises `AttributeError` on `a.__pin` only',
+        label: 'Raises `AttributeError` on `print(a.__pin)`',
         whyWrong: {
           en: '`a.__pin` WOULD raise `AttributeError` on a concrete subclass, but `Account(1234)` fails first with `TypeError`!',
           ar: '`a.__pin` كان هيطلع `AttributeError` فعلاً، بس السطر اللي قبله `Account(1234)` هيضرب `TypeError` الأول!',
@@ -266,7 +266,7 @@ print(a.__pin)`,
       },
       {
         id: 'd',
-        label: 'Prints `None`',
+        label: 'Prints `None` because `withdraw` uses `pass`',
         whyWrong: {
           en: 'Python strictly forbids instantiating an `ABC` that still has unimplemented abstract methods.',
           ar: 'بايثون بتمنع إنشاء كائن مباشر من كلاس مجرد لسه فيه `@abstractmethod`.',
@@ -320,7 +320,7 @@ print(a.__pin)`,
     options: [
       {
         id: 'a',
-        label: 'Deletes the single node cleanly and sets `self.head = None`',
+        label: 'Deletes node `[101]` cleanly and sets `self.head = None`',
         whyWrong: {
           en: '`self.head` is never modified, and `curr.next` is `None`!',
           ar: '`self.head` متغيرش أصلاً، و `curr.next` قيمتها `None`!',
@@ -328,26 +328,26 @@ print(a.__pin)`,
       },
       {
         id: 'b',
-        label: 'Raises `AttributeError: NoneType object has no attribute next` on `curr.next.next`',
-      },
-      {
-        id: 'c',
-        label: 'Enters an infinite loop',
+        label: 'Enters an infinite loop scanning `curr.next` forever',
         whyWrong: {
           en: 'It crashes immediately on the very first evaluation of `curr.next.next`.',
           ar: 'الكود هيضرب فوراً في أول فحص لـ `curr.next.next`.',
         },
       },
       {
+        id: 'c',
+        label: 'Raises `AttributeError` on `curr.next.next`',
+      },
+      {
         id: 'd',
-        label: 'Does nothing and leaves `[101]` untouched',
+        label: 'Exits silently and leaves node `[101]` unchanged',
         whyWrong: {
           en: 'Evaluating `.next` on `None` throws an exception in Python.',
           ar: 'استدعاء `.next` على `None` بيطلع `AttributeError` في بايثون.',
         },
       },
     ],
-    correctOptionId: 'b',
+    correctOptionId: 'c',
     hint: {
       en: 'When there is 1 node, `curr` is `self.head`, so `curr.next` is `None`. What is `None.next`?',
       ar: 'لما يكون فيه عقدة واحدة، `curr.next` بتساوي `None`. إيه نتيجة `None.next`؟',
@@ -394,33 +394,33 @@ print(a.__pin)`,
     return -1`,
     codeLanguage: 'python',
     options: [
-      { id: 'a', label: '`2` (because `3 + (-1) = 2`)' },
       {
-        id: 'b',
-        label: '`1` (because `2 + (-1) = 1`)',
+        id: 'a',
+        label: '`1`',
         whyWrong: {
           en: '`position` starts at `1` (1-based), not `0`, so `"Cables"` is at `3`, not `2`!',
           ar: 'المتغير `position` بيبدأ من `1` مش `0`، فـ `"Cables"` موقعها `3` مش `2`!',
         },
       },
       {
-        id: 'c',
-        label: '`3` (because `"Mouse"` returns `0`)',
+        id: 'b',
+        label: '`3`',
         whyWrong: {
           en: 'When not found, Slide 18 returns `-1`, not `0`.',
           ar: 'لو العنصر مش موجود الدالة بترجع `-1` مش `0`.',
         },
       },
       {
-        id: 'd',
+        id: 'c',
         label: 'Raises `TypeError`',
         whyWrong: {
           en: 'Both calls return integers (`3` and `-1`), so `+` adds them cleanly.',
           ar: 'الاتنين بيرجعوا أرقام صحيحة (`3` و `-1`) فمفيش `TypeError`.',
         },
       },
+      { id: 'd', label: '`2`' },
     ],
-    correctOptionId: 'a',
+    correctOptionId: 'd',
     hint: {
       en: 'Count 1-based: Laptop=1, Boxes=2, Cables=3. And what does `search` return when `"Mouse"` is missing?',
       ar: 'عد بدءاً من 1: Laptop=1، Boxes=2، Cables=3. والدالة بترجع كام لو `"Mouse"` مش موجود؟',

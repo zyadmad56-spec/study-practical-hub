@@ -2,6 +2,18 @@ export type Lang = 'en' | 'ar';
 export type TrackId = 'python-ds' | 'data-analysis';
 export type ThemeMode = 'dark' | 'light';
 
+export type VisualizerId =
+  | 'array-ops'
+  | 'sll-ops'
+  | 'dll-ops'
+  | 'nile-pq-pipeline'
+  | 'nile-star-schema'
+  | 'nile-dax-context'
+  | 'da-mean-median-balance'
+  | 'da-dispersion-stability'
+  | 'da-skew-zscore-corr'
+  | 'da-kpi-tree';
+
 export interface BilingualText {
   en: string;
   ar: string;
@@ -35,17 +47,7 @@ export interface StudySection {
     rows: string[][];
   };
   traps?: EdgeCaseTrap[];
-  visualizerId?:
-    | 'array-ops'
-    | 'sll-ops'
-    | 'dll-ops'
-    | 'lotus-star-schema'
-    | 'lotus-pq-pipeline'
-    | 'lotus-kpi-story'
-    | 'da-mean-median-balance'
-    | 'da-dispersion-stability'
-    | 'da-skew-zscore-corr'
-    | 'da-kpi-tree';
+  visualizerId?: VisualizerId;
 }
 
 export interface StudyModule {
@@ -110,6 +112,14 @@ export interface CaseStudy {
 
 export type StorytellingAudience = 'executive' | 'manager' | 'analyst';
 
+export type DefensePillarId = 'intuition' | 'impact' | 'technical' | 'traps';
+
+export interface DefenseRubricCheck {
+  pillar: DefensePillarId;
+  weight: number; // 35, 30, 20, 15 (sum = 100)
+  criterion: BilingualText;
+}
+
 export interface StorytellingCase {
   id: string;
   moduleId: string;
@@ -117,8 +127,17 @@ export interface StorytellingCase {
   audience: StorytellingAudience;
   title: BilingualText;
   rawSituation: BilingualText;
+  /** Non-spoiler raw inputs shown BEFORE submission */
+  rawKpiSnapshot?: { label: string; value: string; note?: BilingualText }[];
+  /** Full diagnostic KPIs (may contain computed answers) shown AFTER unlock */
   kpiSnapshot: { label: string; value: string; note?: BilingualText }[];
   shadyTrapPrompt: BilingualText;
+  /** Stage 2 follow-up objection asked after initial draft */
+  followUpPrompt?: BilingualText;
+  /** Model reply to the Stage 2 follow-up */
+  followUpModelAnswer?: string;
+  /** Dr. Shady 4-pillar self-check rubric (35/30/20/15) */
+  rubricChecks?: DefenseRubricCheck[];
   checklistPrompts: BilingualText[];
   recommendedVisuals: BilingualText;
   recommendedAction: BilingualText;
@@ -126,14 +145,19 @@ export interface StorytellingCase {
   shadyDefenseFeedback: BilingualText[];
 }
 
+export type FirstAttemptOutcome = 'unaided' | 'assisted' | 'wrong';
+
 export interface ProgressState {
   completedSections: string[];
   solvedQuestions: string[];
   attemptedQuestions: Record<string, number>;
+  firstAttemptResults?: Record<string, FirstAttemptOutcome>;
   solvedCaseStudies: string[];
   attemptedCaseStudies: string[]; // Unlocks model answer popup!
   savedCode: Record<string, string>;
   practicedStories?: string[];
   attemptedStories?: string[];
   savedPitches?: Record<string, string>;
+  storyFollowUpDrafts?: Record<string, string>;
+  storyRubricChecks?: Record<string, boolean[]>;
 }

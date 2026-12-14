@@ -3,6 +3,7 @@ export interface PythonRunResult {
   stdout: string;
   stderr: string;
   error?: string;
+  runtimeError?: boolean;
   durationMs: number;
 }
 
@@ -11,6 +12,7 @@ export interface TestCaseResult {
   passed: boolean;
   stdout: string;
   error?: string;
+  runtimeError?: boolean;
 }
 
 declare global {
@@ -32,16 +34,35 @@ function injectPyodideScript(): Promise<void> {
     }
     const existing = document.querySelector<HTMLScriptElement>('script[data-pyodide="true"]');
     if (existing) {
-      existing.addEventListener('load', () => resolve());
-      existing.addEventListener('error', () => reject(new Error('Failed to load Pyodide script')));
-      return;
+      if (existing.dataset.state === 'error' || existing.dataset.state === 'loaded') {
+        existing.remove();
+      } else {
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener(
+          'error',
+          () => {
+            existing.remove();
+            reject(new Error('Could not download Pyodide from CDN. Check your internet connection and retry.'));
+          },
+          { once: true }
+        );
+        return;
+      }
     }
     const script = document.createElement('script');
     script.src = `${PYODIDE_CDN}pyodide.js`;
     script.async = true;
     script.dataset.pyodide = 'true';
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Could not download Pyodide from CDN. Check your internet connection.'));
+    script.dataset.state = 'loading';
+    script.onload = () => {
+      script.dataset.state = 'loaded';
+      resolve();
+    };
+    script.onerror = () => {
+      script.dataset.state = 'error';
+      script.remove();
+      reject(new Error('Could not download Pyodide from CDN. Check your internet connection and retry.'));
+    };
     document.head.appendChild(script);
   });
 }
@@ -74,8 +95,20 @@ export async function runPythonCode(
   onStatus?: (msg: string) => void
 ): Promise<PythonRunResult> {
   const start = performance.now();
+  let py: any;
   try {
-    const py = await getPyodide(onStatus);
+    py = await getPyodide(onStatus);
+  } catch (err: any) {
+    return {
+      stdout: '',
+      stderr: '',
+      error: err?.message || String(err),
+      runtimeError: true,
+      durationMs: Math.round(performance.now() - start),
+    };
+  }
+
+  try {
     const wrapped = `
 import sys, io, builtins
 
@@ -121,6 +154,7 @@ finally:
       stdout: stdout || '',
       stderr: stderr || '',
       error: errMsg || undefined,
+      runtimeError: false,
       durationMs: Math.round(performance.now() - start),
     };
   } catch (err: any) {
@@ -128,6 +162,7 @@ finally:
       stdout: '',
       stderr: '',
       error: err?.message || String(err),
+      runtimeError: true,
       durationMs: Math.round(performance.now() - start),
     };
   }
@@ -147,7 +182,9 @@ export async function runPythonTests(
       passed: !res.error,
       stdout: res.stdout,
       error: res.error,
+      runtimeError: res.runtimeError,
     });
+    if (res.runtimeError) break;
   }
   return results;
 }

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Search, X, BookOpen, Code2, HelpCircle, ArrowRight, Mic } from 'lucide-react';
 import { CaseStudy, Lang, PracticeQuestion, StorytellingCase, StudyModule, TrackId } from '../types';
 
-interface SearchResult {
+export interface SearchResult {
   id: string;
   track: TrackId;
   kind: 'section' | 'case-study' | 'storytelling' | 'question';
@@ -12,6 +12,7 @@ interface SearchResult {
   targetSectionId?: string;
   targetCaseId?: string;
   targetStoryId?: string;
+  targetQuestionId?: string;
 }
 
 interface GlobalSearchModalProps {
@@ -91,20 +92,22 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     }
 
     for (const pq of questions) {
-      const hay = `${pq.prompt.en} ${pq.prompt.ar} ${pq.category} ${pq.codeSnippet || ''}`.toLowerCase();
+      const optsText = pq.options.map((o) => o.label).join(' ');
+      const hay = `${pq.id} ${pq.prompt.en} ${pq.prompt.ar} ${optsText} ${pq.modelAnswer.coreConcept.en} ${pq.category} ${pq.codeSnippet || ''}`.toLowerCase();
       if (q && hay.includes(q)) {
         out.push({
           id: `pq-${pq.id}`,
           track: pq.track,
           kind: 'question',
           title: pq.prompt[lang].slice(0, 95) + (pq.prompt[lang].length > 95 ? '...' : ''),
-          subtitle: `Practice (${pq.category})`,
+          subtitle: `Practice (${pq.category} · ${pq.difficulty})`,
           targetModuleId: pq.moduleId,
+          targetQuestionId: pq.id,
         });
       }
     }
 
-    return out.slice(0, 18);
+    return out.slice(0, 20);
   }, [query, modules, caseStudies, storytellingCases, questions, lang]);
 
   if (!open) return null;
@@ -127,14 +130,15 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               lang === 'ar'
-                ? 'ابحث في المسارين: Linked List، Mean/Median، KPIs، Power Query، DAX، Storytelling...'
-                : 'Search both tracks: Linked List, Mean/Median, KPIs, DAX, Storytelling, Case Studies...'
+                ? 'ابحث في المسارين: Linked List، Bounce Rate، ROAS، RANKX، RLS، DQ-W01...'
+                : 'Search both tracks: Linked List, Bounce Rate, ROAS, RANKX, RLS, DQ-W01...'
             }
             className="flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
           />
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close Search"
             className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <X className="h-4 w-4" />
@@ -182,7 +186,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                       {r.title}
                     </div>
                     <div className="truncate text-xs text-slate-500 dark:text-slate-400">
-                      {r.track === 'python-ds' ? 'Track 1 · Python DS' : 'Track 2 · DA Theory & Power BI'} —{' '}
+                      {r.track === 'python-ds' ? 'Track 1 · Python DS' : 'Track 2 · Nile BI & DA'} —{' '}
                       {r.subtitle}
                     </div>
                   </div>
