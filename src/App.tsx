@@ -592,7 +592,7 @@ export default function App() {
           {/* Track Hero Banner */}
           <section className="mb-6 rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-5 text-white shadow-lg dark:border-slate-800 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="max-w-2xl">
+              <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="min-w-0 max-w-2xl">
                 <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 px-3 py-1 font-mono text-xs font-bold text-cyan-300">
                   <Sparkles className="h-3.5 w-3.5" />
                   {activeTrack === 'python-ds'

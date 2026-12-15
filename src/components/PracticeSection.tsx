@@ -689,7 +689,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                   className="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-800 dark:text-amber-200"
                 >
                   <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <span className="font-bold">{lang === 'ar' ? 'تلميح: ' : 'Hint: '}</span>
                     <RichText text={q.hint[lang]} lang={lang} />
                   </div>
@@ -697,7 +697,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
               )}
 
               {/* Shuffled Options (Always LTR for technical English options) */}
-              <div className="grid gap-2.5 sm:grid-cols-2" dir="ltr">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2" dir="ltr">
                 {options.map((opt) => {
                   const isPicked = picked === opt.id;
                   const isCorrectOpt = opt.id === q.correctOptionId;
@@ -728,12 +728,12 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectOption(q, opt.id)}
-                      className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition ${btnStyle}`}
+                      className={`flex min-w-0 items-start gap-3 rounded-xl border p-3.5 text-left transition ${btnStyle}`}
                     >
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current/25 font-mono text-xs font-bold uppercase">
                         {opt.displayLetter}
                       </span>
-                      <span className="text-sm font-medium leading-snug">
+                      <span className="min-w-0 flex-1 [overflow-wrap:anywhere] text-sm font-medium leading-snug">
                         <RichText text={opt.label} lang="en" />
                       </span>
                     </button>
@@ -861,12 +861,16 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                   {modelModalQuestion.modelAnswer.walkthrough.map((step, i) => (
                     <li
                       key={i}
-                      className="flex items-start gap-2.5 rounded-lg bg-slate-100/80 p-3 text-sm text-slate-800 dark:bg-slate-800/60 dark:text-slate-200"
+                      className={`flex items-start gap-2.5 rounded-lg bg-slate-100/80 p-3 text-sm text-slate-800 dark:bg-slate-800/60 dark:text-slate-200 ${
+                        lang === 'ar' ? 'font-arabic text-right' : 'text-left'
+                      }`}
                     >
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 font-mono text-xs font-bold text-cyan-600 dark:text-cyan-300">
                         {i + 1}
                       </span>
-                      <RichText text={step[lang]} lang={lang} />
+                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                        <RichText text={step[lang]} lang={lang} />
+                      </div>
                     </li>
                   ))}
                 </ol>

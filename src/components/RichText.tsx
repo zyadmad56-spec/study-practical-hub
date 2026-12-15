@@ -30,7 +30,7 @@ export const RichText: React.FC<RichTextProps> = ({ text, lang = 'en', className
             <code
               key={i}
               dir="ltr"
-              className="mx-0.5 inline-block rounded bg-slate-200/80 px-1.5 py-0.5 font-mono text-[0.86em] font-medium text-cyan-800 dark:bg-slate-800/90 dark:text-cyan-300"
+              className="mx-0.5 inline [overflow-wrap:anywhere] rounded bg-slate-200/80 px-1.5 py-0.5 font-mono text-[0.86em] font-medium text-cyan-800 dark:bg-slate-800/90 dark:text-cyan-300"
             >
               {tok.slice(1, -1)}
             </code>

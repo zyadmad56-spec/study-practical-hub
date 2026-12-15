@@ -158,9 +158,9 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
       {/* Left Case List */}
-      <div className="space-y-3 lg:col-span-4">
+      <div className="min-w-0 space-y-3 lg:col-span-4">
         <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900/70">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -227,7 +227,7 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
           </div>
         </div>
 
-        <div className="max-h-[70vh] space-y-2 overflow-y-auto pr-1">
+        <div className="max-h-64 space-y-2 overflow-y-auto pr-1 lg:max-h-[70vh]">
           {visibleCases.map((cs, idx) => {
             const active = cs.id === activeCase.id;
             const solved = solvedIds.includes(cs.id);
@@ -287,34 +287,34 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
       </div>
 
       {/* Right Interactive Workspace (Walkthrough Mode vs Coding Practice Mode) */}
-      <div className="space-y-4 lg:col-span-8">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900/70">
+      <div className="min-w-0 space-y-4 lg:col-span-8">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900/70 sm:p-5">
           {/* Mode Toggle Bar */}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-3.5 dark:border-slate-800">
-            <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800/80">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/80 pb-3.5 dark:border-slate-800">
+            <div className="grid w-full grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800/80 sm:inline-flex sm:w-auto">
               <button
                 type="button"
                 onClick={() => setLabMode('walkthrough')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-center text-xs font-bold leading-tight transition sm:px-3.5 sm:py-1.5 ${
                   labMode === 'walkthrough'
                     ? 'bg-cyan-500 text-slate-950 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
-                <BookOpen className="h-3.5 w-3.5" />
-                {lang === 'ar' ? 'وضع الشرح والمراجعة (بدون كود)' : 'Walkthrough Mode (No Code)'}
+                <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                <span>{lang === 'ar' ? 'الشرح والمراجعة' : 'Walkthrough'}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setLabMode('practice')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-center text-xs font-bold leading-tight transition sm:px-3.5 sm:py-1.5 ${
                   labMode === 'practice'
                     ? 'bg-indigo-500 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
-                <Code2 className="h-3.5 w-3.5" />
-                {lang === 'ar' ? 'وضع التدريب والكتابة' : 'Coding Practice Mode'}
+                <Code2 className="h-3.5 w-3.5 shrink-0" />
+                <span>{lang === 'ar' ? 'التدريب والكتابة' : 'Coding Practice'}</span>
               </button>
             </div>
             {isSolved && (
@@ -361,14 +361,16 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
               {activeCase.requirements.map((req, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-500" />
-                  <RichText text={req[lang]} lang={lang} />
+                  <div className="min-w-0 flex-1 break-words">
+                    <RichText text={req[lang]} lang={lang} />
+                  </div>
                 </li>
               ))}
             </ul>
           </div>
 
           {labMode === 'walkthrough' ? (
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               {/* Why This Data Structure Fits */}
               {activeCase.guide?.whyThisDs && (
                 <div
@@ -412,11 +414,13 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
                           <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 font-mono text-[11px] font-bold text-indigo-600 dark:text-indigo-300">
                             {idx + 1}
                           </span>
-                          <RichText text={dr.step[lang]} lang={lang} />
+                          <div className="min-w-0 flex-1 break-words">
+                            <RichText text={dr.step[lang]} lang={lang} />
+                          </div>
                         </div>
                         <div
                           dir="ltr"
-                          className="overflow-x-auto rounded-md bg-slate-950 px-3 py-1.5 font-mono text-[11px] text-emerald-300"
+                          className="overflow-x-auto whitespace-pre-wrap break-words rounded-md bg-slate-950 px-3 py-1.5 font-mono text-[11px] text-emerald-300 sm:whitespace-pre"
                         >
                           {dr.state}
                         </div>
@@ -464,7 +468,9 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 font-mono text-xs font-bold text-cyan-600 dark:text-cyan-300">
                       {i + 1}
                     </span>
-                    <RichText text={step[lang]} lang={lang} />
+                    <div className="min-w-0 flex-1 break-words">
+                      <RichText text={step[lang]} lang={lang} />
+                    </div>
                   </div>
                 ))}
               </div>
@@ -533,24 +539,24 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
 
               {/* Conditional Cross-DS Comparison — ONLY rendered when genuine overlap exists */}
               {activeCase.guide?.crossDsComparison && (
-                <div className="rounded-xl border border-violet-500/35 bg-violet-500/5 p-4">
+                <div className="min-w-0 rounded-xl border border-violet-500/35 bg-violet-500/5 p-4">
                   <div
                     dir={lang === 'ar' ? 'rtl' : 'ltr'}
                     className="mb-2 flex items-center gap-2 text-xs font-bold text-violet-600 dark:text-violet-400"
                   >
                     <GitCompareArrows className="h-4 w-4 shrink-0" />
-                    <span>
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       {lang === 'ar' ? 'لا تخلط بينهما: ' : "Don't Mix Them Up: "}
                       <RichText text={activeCase.guide.crossDsComparison.comparedWith[lang]} lang={lang} />
                     </span>
                   </div>
                   <div
                     dir={lang === 'ar' ? 'rtl' : 'ltr'}
-                    className={`grid gap-2.5 sm:grid-cols-2 ${
+                    className={`grid grid-cols-1 gap-2.5 sm:grid-cols-2 ${
                       lang === 'ar' ? 'font-arabic text-right' : 'text-left'
                     }`}
                   >
-                    <div className="rounded-lg border border-violet-500/20 bg-white/80 p-3 text-xs dark:bg-slate-900/70">
+                    <div className="min-w-0 rounded-lg border border-violet-500/20 bg-white/80 p-3 text-xs dark:bg-slate-900/70">
                       <div className="mb-1 font-bold text-violet-700 dark:text-violet-300">
                         {lang === 'ar' ? 'وجه التشابه (سبب الخلط)' : 'Why Students Mix Them Up'}
                       </div>
@@ -558,7 +564,7 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
                         <RichText text={activeCase.guide.crossDsComparison.similarity[lang]} lang={lang} />
                       </div>
                     </div>
-                    <div className="rounded-lg border border-emerald-500/25 bg-white/80 p-3 text-xs dark:bg-slate-900/70">
+                    <div className="min-w-0 rounded-lg border border-emerald-500/25 bg-white/80 p-3 text-xs dark:bg-slate-900/70">
                       <div className="mb-1 font-bold text-emerald-700 dark:text-emerald-300">
                         {lang === 'ar' ? 'الفرق الحاسم في الامتحان' : 'Key Exam Difference'}
                       </div>
@@ -626,11 +632,11 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
           )}
 
           {/* Python Code Editor */}
-          <div className="overflow-hidden rounded-xl border border-slate-700 bg-slate-950">
-            <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-3.5 py-2">
-              <div className="flex items-center gap-2 font-mono text-xs text-slate-300">
-                <Code2 className="h-4 w-4 text-cyan-400" />
-                <span>solution.py (Python 3 · Pyodide WebAssembly)</span>
+          <div className="min-w-0 overflow-hidden rounded-xl border border-slate-700 bg-slate-950">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-3.5 py-2">
+              <div className="flex min-w-0 items-center gap-2 font-mono text-xs text-slate-300">
+                <Code2 className="h-4 w-4 shrink-0 text-cyan-400" />
+                <span className="truncate">solution.py (Python 3 · Pyodide WebAssembly)</span>
               </div>
               {pyStatus && (
                 <span className="flex items-center gap-1.5 text-xs text-cyan-400">
@@ -703,16 +709,20 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
 
           {/* Console Output */}
           {consoleOut && (
-            <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs" dir="ltr">
+            <div className="mt-4 min-w-0 overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs" dir="ltr">
               <div className="mb-1.5 flex items-center justify-between text-slate-400">
                 <span>Console Output</span>
                 {consoleOut.ms !== undefined && <span>{consoleOut.ms} ms</span>}
               </div>
               {consoleOut.stdout && (
-                <pre className="whitespace-pre-wrap text-emerald-300">{consoleOut.stdout}</pre>
+                <pre className="overflow-x-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-emerald-300">
+                  {consoleOut.stdout}
+                </pre>
               )}
               {consoleOut.error && (
-                <pre className="mt-2 whitespace-pre-wrap text-rose-400">{consoleOut.error}</pre>
+                <pre className="mt-2 overflow-x-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-rose-400">
+                  {consoleOut.error}
+                </pre>
               )}
             </div>
           )}
@@ -780,14 +790,14 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
               </button>
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-2">
-              <div>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div className="min-w-0">
                 <div className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">
                   {lang === 'ar' ? 'محاولتك' : 'Your Attempt'}
                 </div>
                 <CodeBlock rawCode={code} language="python" lang={lang} title="Your Code" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="mb-1 text-xs font-bold uppercase tracking-wider text-emerald-500">
                   {lang === 'ar' ? 'الحل النموذجي (بنفس أسلوب المحاضرة)' : 'Model Solution (Deck Style)'}
                 </div>
@@ -816,12 +826,16 @@ export const CaseStudiesLab: React.FC<CaseStudiesLabProps> = ({
               {activeCase.modelWalkthrough.map((step, i) => (
                 <div
                   key={i}
-                  className="flex items-start gap-2.5 rounded-lg bg-slate-100 p-3 text-sm text-slate-800 dark:bg-slate-800/70 dark:text-slate-200"
+                  className={`flex items-start gap-2.5 rounded-lg bg-slate-100 p-3 text-sm text-slate-800 dark:bg-slate-800/70 dark:text-slate-200 ${
+                    lang === 'ar' ? 'font-arabic text-right' : 'text-left'
+                  }`}
                 >
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 font-mono text-xs font-bold text-cyan-600 dark:text-cyan-300">
                     {i + 1}
                   </span>
-                  <RichText text={step[lang]} lang={lang} />
+                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                    <RichText text={step[lang]} lang={lang} />
+                  </div>
                 </div>
               ))}
             </div>

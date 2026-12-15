@@ -92,7 +92,7 @@ export const ArrayOpsVisualizer: React.FC<VisualizerProps> = ({ lang }) => {
   const step = steps[stepIdx];
 
   return (
-    <div className="my-5 rounded-2xl border border-cyan-500/30 bg-slate-950 p-5 text-slate-100">
+    <div className="my-5 min-w-0 max-w-full overflow-hidden rounded-2xl border border-cyan-500/30 bg-slate-950 p-3.5 text-slate-100 sm:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-xs font-bold uppercase tracking-wider text-cyan-400">
           {lang === 'ar' ? 'محاكي ذاكرة المصفوفة (خطوة بخطوة)' : 'Interactive Array Memory Visualizer'}
@@ -157,7 +157,7 @@ export const ArrayOpsVisualizer: React.FC<VisualizerProps> = ({ lang }) => {
         <RichText text={step.note[lang]} lang={lang} />
       </div>
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setStepIdx(0)}
@@ -340,7 +340,7 @@ export const SllOpsVisualizer: React.FC<VisualizerProps> = ({ lang }) => {
   };
 
   return (
-    <div className="my-5 rounded-2xl border border-indigo-500/30 bg-slate-950 p-5 text-slate-100">
+    <div className="my-5 min-w-0 max-w-full overflow-hidden rounded-2xl border border-indigo-500/30 bg-slate-950 p-3.5 text-slate-100 sm:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-xs font-bold uppercase tracking-wider text-indigo-400">
           {lang === 'ar' ? 'محاكي مؤشرات القائمة المرتبطة (SLL)' : 'Interactive Singly Linked List Visualizer'}
@@ -428,7 +428,7 @@ export const SllOpsVisualizer: React.FC<VisualizerProps> = ({ lang }) => {
         <RichText text={step.note[lang]} lang={lang} />
       </div>
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setStepIdx(0)}
@@ -566,7 +566,7 @@ export const DllOpsVisualizer: React.FC<VisualizerProps> = ({ lang }) => {
   const step = steps[stepIdx];
 
   return (
-    <div className="my-5 rounded-2xl border border-emerald-500/30 bg-slate-950 p-5 text-slate-100">
+    <div className="my-5 min-w-0 max-w-full overflow-hidden rounded-2xl border border-emerald-500/30 bg-slate-950 p-3.5 text-slate-100 sm:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-400">
           {lang === 'ar' ? 'محاكي القائمة المرتبطة المزدوجة (DLL)' : 'Interactive Doubly Linked List Visualizer'}
@@ -650,7 +650,7 @@ export const DllOpsVisualizer: React.FC<VisualizerProps> = ({ lang }) => {
         <RichText text={step.note[lang]} lang={lang} />
       </div>
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setStepIdx(0)}
@@ -745,7 +745,7 @@ export const DynamicArrayOpsVisualizer: React.FC<VisualizerProps> = ({ lang }) =
       : `capacity = 2; size = 2  # Array is FULL — next append triggers expand()!`;
 
   return (
-    <div className="my-5 rounded-2xl border border-amber-500/30 bg-slate-950 p-5 text-slate-100">
+    <div className="my-5 min-w-0 max-w-full overflow-hidden rounded-2xl border border-amber-500/30 bg-slate-950 p-3.5 text-slate-100 sm:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-xs font-bold uppercase tracking-wider text-amber-400">
           {lang === 'ar'
@@ -1023,7 +1023,7 @@ export const StackOpsVisualizer: React.FC<VisualizerProps> = ({ lang }) => {
   const linkedOrder = [...stack].reverse(); // head (top) -> bottom
 
   return (
-    <div className="my-5 rounded-2xl border border-violet-500/30 bg-slate-950 p-5 text-slate-100">
+    <div className="my-5 min-w-0 max-w-full overflow-hidden rounded-2xl border border-violet-500/30 bg-slate-950 p-3.5 text-slate-100 sm:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-xs font-bold uppercase tracking-wider text-violet-400">
           {lang === 'ar'
@@ -1082,9 +1082,9 @@ export const StackOpsVisualizer: React.FC<VisualizerProps> = ({ lang }) => {
 
       {/* Visual Stage */}
       {impl === 'array' ? (
-        <div className="mb-4 grid gap-4 md:grid-cols-2" dir="ltr">
+        <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2" dir="ltr">
           {/* Contiguous Array Representation */}
-          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-3.5">
+          <div className="min-w-0 rounded-xl border border-slate-800 bg-slate-900/50 p-3.5">
             <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-slate-400">
               <span>Python List Memory</span>
               <span className="text-violet-300">top = {stack.length - 1}</span>
@@ -1128,7 +1128,7 @@ export const StackOpsVisualizer: React.FC<VisualizerProps> = ({ lang }) => {
           </div>
 
           {/* Vertical LIFO Bucket */}
-          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-3.5">
+          <div className="min-w-0 rounded-xl border border-slate-800 bg-slate-900/50 p-3.5">
             <div className="mb-2 font-mono text-[11px] text-slate-400">LIFO Vertical View (Top ↑)</div>
             <div className="mx-auto flex min-h-[112px] w-44 flex-col-reverse justify-start gap-1.5 rounded-b-xl border-x-2 border-b-2 border-slate-700 bg-slate-950/60 p-2">
               {stack.length === 0 ? (

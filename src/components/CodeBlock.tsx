@@ -116,8 +116,8 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   };
 
   return (
-    <div className="my-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-950 text-slate-100 shadow-sm dark:border-slate-800">
-      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-4 py-2">
+    <div className="my-4 min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-950 text-slate-100 shadow-sm dark:border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-3 py-2 sm:px-4">
         <div className="flex items-center gap-2">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-cyan-400/80" />
           <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-300">
@@ -150,7 +150,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
         </div>
       </div>
 
-      <div className="overflow-x-auto p-3 font-mono text-[13px] leading-6" dir="ltr">
+      <div className="max-w-full overflow-x-auto p-2.5 font-mono text-xs leading-6 sm:p-3 sm:text-[13px]" dir="ltr">
         {normalizedLines.map((line, idx) => (
           <div
             key={idx}
