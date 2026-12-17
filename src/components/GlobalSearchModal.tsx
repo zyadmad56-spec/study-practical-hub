@@ -186,7 +186,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                       {r.title}
                     </div>
                     <div className="truncate text-xs text-slate-500 dark:text-slate-400">
-                      {r.track === 'python-ds' ? 'Track 1 · Python DS' : 'Track 2 · Nile BI & DA'} —{' '}
+                      {r.track === 'python-ds' ? 'Track 1 · Python DS' : 'Track 2 · Power BI & DA'} —{' '}
                       {r.subtitle}
                     </div>
                   </div>

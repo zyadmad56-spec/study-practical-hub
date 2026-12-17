@@ -8,9 +8,9 @@ export type VisualizerId =
   | 'sll-ops'
   | 'dll-ops'
   | 'stack-ops'
-  | 'nile-pq-pipeline'
-  | 'nile-star-schema'
-  | 'nile-dax-context'
+  | 'lotus-pq-pipeline'
+  | 'lotus-star-schema'
+  | 'lotus-kpi-story'
   | 'da-mean-median-balance'
   | 'da-dispersion-stability'
   | 'da-skew-zscore-corr'
@@ -178,7 +178,14 @@ export interface StorytellingCase {
 
 export type FirstAttemptOutcome = 'unaided' | 'assisted' | 'wrong';
 
+export interface PowerBiProgress {
+  current: string;
+  checks: Record<string, number[]>;
+  done: string[];
+}
+
 export interface ProgressState {
+  powerBiLab?: PowerBiProgress;
   completedSections: string[];
   solvedQuestions: string[];
   attemptedQuestions: Record<string, number>;

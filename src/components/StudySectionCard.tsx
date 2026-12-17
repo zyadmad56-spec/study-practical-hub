@@ -11,9 +11,9 @@ import {
   StackOpsVisualizer,
 } from './visualizers/Track1Visualizers';
 import {
-  NilePqPipelineVisualizer,
-  NileStarSchemaVisualizer,
-  NileDaxContextVisualizer,
+  LotusPqPipelineVisualizer,
+  LotusStarSchemaVisualizer,
+  LotusKpiStoryVisualizer,
 } from './visualizers/Track2Visualizers';
 import {
   DaMeanMedianBalanceVisualizer,
@@ -28,9 +28,9 @@ const VISUALIZER_REGISTRY: Record<VisualizerId, React.FC<{ lang: Lang }>> = {
   'sll-ops': SllOpsVisualizer,
   'dll-ops': DllOpsVisualizer,
   'stack-ops': StackOpsVisualizer,
-  'nile-pq-pipeline': NilePqPipelineVisualizer,
-  'nile-star-schema': NileStarSchemaVisualizer,
-  'nile-dax-context': NileDaxContextVisualizer,
+  'lotus-pq-pipeline': LotusPqPipelineVisualizer,
+  'lotus-star-schema': LotusStarSchemaVisualizer,
+  'lotus-kpi-story': LotusKpiStoryVisualizer,
   'da-mean-median-balance': DaMeanMedianBalanceVisualizer,
   'da-dispersion-stability': DaDispersionStabilityVisualizer,
   'da-skew-zscore-corr': DaSkewZscoreCorrVisualizer,
@@ -42,6 +42,7 @@ interface StudySectionCardProps {
   lang: Lang;
   completed: boolean;
   onToggleComplete: (id: string) => void;
+  onLab?: () => void;
 }
 
 export const StudySectionCard: React.FC<StudySectionCardProps> = ({
@@ -49,6 +50,7 @@ export const StudySectionCard: React.FC<StudySectionCardProps> = ({
   lang,
   completed,
   onToggleComplete,
+  onLab,
 }) => {
   const renderVisualizer = () => {
     if (!section.visualizerId) return null;
@@ -100,6 +102,12 @@ export const StudySectionCard: React.FC<StudySectionCardProps> = ({
             : 'Mark Done'}
         </button>
       </div>
+
+      {onLab && (
+        <button type="button" onClick={onLab} className="mb-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-amber-300 px-3 text-sm font-bold text-slate-950 hover:bg-amber-200 sm:w-auto">
+          {lang === 'ar' ? 'طبّق الدرس على Nile في Power BI Desktop' : 'Try this on Nile in Power BI Desktop'}
+        </button>
+      )}
 
       {/* Deep Walkthrough Paragraphs */}
       <div

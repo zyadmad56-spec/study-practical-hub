@@ -876,7 +876,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                 </ol>
               </div>
 
-              {/* Why Wrong Options Fail (Uses live shuffled displayLetter!) */}
+              {modalShuffled.some(o => o.whyWrong) && (
               <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="space-y-2">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-rose-500">
                   {lang === 'ar' ? 'لماذا الاختيارات الأخرى خاطئة؟' : 'Why Other Options Fail'}
@@ -898,6 +898,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                 </div>
               </div>
 
+              )}
               {/* Exam Takeaway */}
               <div
                 dir={lang === 'ar' ? 'rtl' : 'ltr'}

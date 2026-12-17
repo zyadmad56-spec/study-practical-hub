@@ -17,12 +17,14 @@ import {
   Sparkles,
   Mic,
   LayoutDashboard,
+  MonitorPlay,
   X,
   ArrowRight,
 } from 'lucide-react';
 import { FirstAttemptOutcome, Lang, ProgressState, ThemeMode, TrackId } from './types';
 import {
   DEFAULT_PROGRESS,
+  EMPTY_LAB,
   loadPrefs,
   loadProgress,
   savePrefs,
@@ -42,14 +44,18 @@ import { ProjectDashboardsLab } from './components/ProjectDashboardsLab';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { SyncModal } from './components/SyncModal';
 
-type ViewTab = 'study' | 'dashboards' | 'cases' | 'storytelling' | 'practice';
+import { PowerBiLab } from './components/PowerBiLab';
+import { POWER_BI_LAB } from './data/powerBiLab';
+
+type ViewTab = 'workshop' | 'study' | 'dashboards' | 'cases' | 'storytelling' | 'practice';
 
 export default function App() {
+  const [startLab] = useState(() => window.location.hash === '#nile-lab' || document.documentElement.dataset.entry === 'nile');
   const initialPrefs = useMemo(() => loadPrefs(), []);
   const [theme, setTheme] = useState<ThemeMode>(initialPrefs.theme);
   const [lang, setLang] = useState<Lang>(initialPrefs.lang);
-  const [activeTrack, setActiveTrack] = useState<TrackId>(initialPrefs.activeTrack);
-  const [activeTab, setActiveTab] = useState<ViewTab>('study');
+  const [activeTrack, setActiveTrack] = useState<TrackId>(startLab ? 'data-analysis' : initialPrefs.activeTrack);
+  const [activeTab, setActiveTab] = useState<ViewTab>(startLab ? 'workshop' : 'study');
   const [activeModuleId, setActiveModuleId] = useState<string>('');
   const [practiceModuleFilter, setPracticeModuleFilter] = useState<string>('all');
   const [targetQuestion, setTargetQuestion] = useState<{ id: string; nonce: number } | null>(null);
@@ -69,6 +75,10 @@ export default function App() {
 
   const currentModule =
     trackModules.find((m) => m.id === activeModuleId) || trackModules[0];
+
+  useEffect(() => {
+    if (startLab) document.getElementById('power-bi-lab')?.scrollIntoView({ block: 'start' });
+  }, [startLab]);
 
   // Sync dark mode class on <html>
   useEffect(() => {
@@ -102,7 +112,7 @@ export default function App() {
     setActiveTrack(track);
     if (track === 'data-analysis' && activeTab === 'cases') {
       setActiveTab('study');
-    } else if (track === 'python-ds' && (activeTab === 'storytelling' || activeTab === 'dashboards')) {
+    } else if (track === 'python-ds' && (activeTab === 'storytelling' || activeTab === 'dashboards' || activeTab === 'workshop')) {
       setActiveTab('study');
     }
     const firstMod = track === 'python-ds' ? TRACK1_MODULES[0] : TRACK2_MODULES[0];
@@ -225,6 +235,22 @@ export default function App() {
     }, 60);
   };
 
+  const workshop = progress.powerBiLab ?? EMPTY_LAB;
+  const openWorkshop = (id?: string) => {
+    if (id) setProgress(p => ({ ...p, powerBiLab: { ...(p.powerBiLab ?? EMPTY_LAB), current: id } }));
+    setActiveTab('workshop');
+    setMobileMenuOpen(false);
+    requestAnimationFrame(() => document.getElementById('power-bi-lab')?.scrollIntoView({ block: 'start' }));
+  };
+  const labButton = (
+    <button type="button" onClick={() => openWorkshop()} aria-pressed={activeTab === 'workshop'}
+      className="inline-flex items-center gap-2 rounded-xl border border-amber-500/50 bg-amber-400/10 px-3 py-2 text-xs font-bold text-amber-700 hover:bg-amber-400/25 aria-pressed:bg-amber-300 aria-pressed:text-slate-950 dark:text-amber-300 dark:aria-pressed:text-slate-950">
+      <MonitorPlay size={16} />
+      {lang === 'ar' ? 'تطبيق Power BI على Nile' : 'Power BI Lab · Nile'}
+      <bdi>{workshop.done.length}/{POWER_BI_LAB.length}</bdi>
+    </button>
+  );
+
   // Track progress counts
   const trackSectionIds = trackModules.flatMap((m) => m.sections.map((s) => s.id));
   const doneSectionsCount = trackSectionIds.filter((id) =>
@@ -249,8 +275,8 @@ export default function App() {
                     ? 'المجموعة 1 · أساسيات التحليل والـ KPIs'
                     : 'Group 1 · Data Analysis Theory (Ch. 3–4)'
                   : lang === 'ar'
-                  ? 'المجموعة 2 · Power BI (مشروع Nile Retail Group)'
-                  : 'Group 2 · Power BI (Nile Retail Group)'}
+                  ? 'المجموعة 2 · سكاشن Power BI (Lotus Egypt)'
+                  : 'Group 2 · Power BI sections (Lotus Egypt)'}
               </div>
             )}
             <button
@@ -319,6 +345,7 @@ export default function App() {
 
         {activeTrack === 'data-analysis' && (
           <>
+            {labButton}
             <button
               type="button"
               onClick={() => {
@@ -425,7 +452,7 @@ export default function App() {
                     CodeLab Study Hub
                   </div>
                   <div className="hidden font-mono text-[10px] text-cyan-600 dark:text-cyan-400 sm:block">
-                    Python DS · Nile Retail Group BI
+                    Python DS · Power BI
                   </div>
                 </div>
               </div>
@@ -492,7 +519,7 @@ export default function App() {
               }`}
             >
               <BarChart3 className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">{lang === 'ar' ? 'Nile BI و KPIs' : 'Nile BI & KPIs'}</span>
+              <span className="truncate">{lang === 'ar' ? 'Power BI و KPIs' : 'Power BI & KPIs'}</span>
             </button>
           </div>
 
@@ -554,7 +581,7 @@ export default function App() {
           >
             <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-2.5 dark:border-slate-800">
               <span className="font-mono text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
-                {activeTrack === 'python-ds' ? 'Track 1 · Python DS' : 'Track 2 · Nile BI & DA'}
+                {activeTrack === 'python-ds' ? 'Track 1 · Python DS' : 'Track 2 · Power BI & DA'}
               </span>
               <button
                 type="button"
@@ -577,7 +604,7 @@ export default function App() {
           <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-72 shrink-0 overflow-y-auto border-r border-slate-200 bg-white/70 p-4 dark:border-slate-800/80 dark:bg-slate-950/80 lg:block">
             <div className="mb-3 flex items-center justify-between">
               <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                {activeTrack === 'python-ds' ? 'Track 1 · Syllabus TOC' : 'Track 2 · Ch.3–4 & Nile BI'}
+                {activeTrack === 'python-ds' ? 'Track 1 · Syllabus TOC' : 'Track 2 · Ch.3–4 & Power BI'}
               </span>
               <span className="font-mono text-xs text-cyan-500">
                 {doneSectionsCount}/{trackSectionIds.length}
@@ -597,7 +624,7 @@ export default function App() {
                   <Sparkles className="h-3.5 w-3.5" />
                   {activeTrack === 'python-ds'
                     ? `Track 1 · Practical Exam · ${TRACK1_MODULES.length} Decks + Dynamic Arrays & Stack`
-                    : 'Track 2 · Ch. 3–4 KPIs + Nile Retail Group (Group 5 Web KPI & 6-Page BI)'}
+                    : 'Track 2 · Ch. 3–4 + Power BI Desktop'}
                 </div>
                 <h1
                   className={`text-xl font-extrabold tracking-tight sm:text-3xl ${
@@ -609,8 +636,8 @@ export default function App() {
                       ? 'هياكل البيانات بلغة بايثون — شرح تفاعلي ومختبر عملي'
                       : 'Python Data Structures — Deep Visualizers & Live Lab'
                     : lang === 'ar'
-                    ? 'تحليل البيانات ومشروع Nile Retail Group (Power BI & Web Analytics)'
-                    : 'Data Analysis & Nile Retail Group Power BI Defense Hub'}
+                    ? 'تحليل البيانات وسكاشن Power BI'
+                    : 'Data Analysis & Power BI Sections'}
                 </h1>
                 <p className="mt-2 text-sm text-slate-300">
                   {activeTrack === 'python-ds'
@@ -618,8 +645,8 @@ export default function App() {
                       ? `مخصص بالكامل لمحاضرات المادة الـ ${TRACK1_MODULES.length} (شاملة المصفوفات الديناميكية و Stack) مع محاكاة خطوة بخطوة للذاكرة والمؤشرات، ووضع مراجعة الحالات بدون كود + تشغيل حقيقي لبايثون (Pyodide).`
                       : `Strictly aligned to all ${TRACK1_MODULES.length} course decks (including Dynamic Arrays & Stack) with interactive pointer/resize visualizers, zero-code Case Study Walkthroughs, and real WebAssembly Python (Pyodide) tests.`
                     : lang === 'ar'
-                    ? 'مبني مباشرة على بيانات مشروع Nile Retail Group الفعلية (Seed 42: صافي إيراد $11.36M، 10,001 أوردر، 383k جلسة ويب، 70 مشكلة جودة، 44 معادلة DAX، وتقرير الـ 6 صفحات + RLS).'
-                    : 'Grounded directly in Nile Retail Group seed-42 data (USD $11.36M Net Revenue, 10,001 orders, 383,496 web sessions, 70 DQ issues, 44 DAX measures, Group 5 Web KPIs, and 6-page report + RLS).'}
+                    ? 'ذاكر السكاشن الأربعة بمثال Lotus Egypt، وبعدها افتح Power BI Desktop وطبّق بنفسك على بيانات Nile خطوة بخطوة.'
+                    : 'Study the four sections with Lotus Egypt, then open Power BI Desktop and build a report with the Nile sample.'}
                 </p>
               </div>
 
@@ -665,7 +692,7 @@ export default function App() {
             </div>
 
             {/* Sub-Navigation Tabs */}
-            <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-800 pt-4">
+            <div dir={activeTrack === 'data-analysis' && lang === 'ar' ? 'rtl' : 'ltr'} className="mt-5 flex flex-wrap gap-2 border-t border-slate-800 pt-4">
               <button
                 type="button"
                 onClick={() => setActiveTab('study')}
@@ -679,6 +706,7 @@ export default function App() {
                 {lang === 'ar' ? 'الشرح والمحاكاة' : 'Study & Visualizers'}
               </button>
 
+              {activeTrack === 'data-analysis' && <span className="dark inline-flex text-amber-300">{labButton}</span>}
               {activeTrack === 'data-analysis' && (
                 <button
                   type="button"
@@ -690,7 +718,7 @@ export default function App() {
                   }`}
                 >
                   <LayoutDashboard className="h-4 w-4" />
-                  {lang === 'ar' ? 'لوحات المشروع (Web KPI + 6 صفحات)' : 'Project Dashboards (Web KPI + 6P)'}
+                  {lang === 'ar' ? 'لوحات Nile الإضافية' : 'Nile dashboards · Extra'}
                 </button>
               )}
 
@@ -814,10 +842,16 @@ export default function App() {
                     lang={lang}
                     completed={progress.completedSections.includes(sec.id)}
                     onToggleComplete={toggleSectionComplete}
+                    onLab={currentModule.group === 'power-bi' ? () => openWorkshop(sec.id) : undefined}
                   />
                 ))}
               </div>
             </div>
+          )}
+
+          {activeTab === 'workshop' && activeTrack === 'data-analysis' && (
+            <PowerBiLab lang={lang} progress={workshop} onRead={jumpToSection}
+              onChange={powerBiLab => setProgress(p => ({ ...p, powerBiLab }))} />
           )}
 
           {/* ==================== TAB 2A: PROJECT DASHBOARDS (TRACK 2) ==================== */}
