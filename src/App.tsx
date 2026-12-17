@@ -80,6 +80,16 @@ export default function App() {
     if (startLab) document.getElementById('power-bi-lab')?.scrollIntoView({ block: 'start' });
   }, [startLab]);
 
+  // Reload the current workshop task without leaving a stale lab link on other tabs.
+  useEffect(() => {
+    const { hash, pathname, search, protocol } = window.location;
+    if (protocol === 'file:') return;
+    const inWorkshop = activeTab === 'workshop';
+    if (inWorkshop !== (hash === '#nile-lab')) {
+      window.history.replaceState(window.history.state, '', pathname + search + (inWorkshop ? '#nile-lab' : ''));
+    }
+  }, [activeTab]);
+
   // Sync dark mode class on <html>
   useEffect(() => {
     const root = document.documentElement;

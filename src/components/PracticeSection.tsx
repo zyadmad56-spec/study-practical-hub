@@ -119,7 +119,8 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   const [checkedStatus, setCheckedStatus] = useState<Record<string, 'correct' | 'wrong' | null>>({});
   const [showHint, setShowHint] = useState<Record<string, boolean>>({});
   const [assistedIds, setAssistedIds] = useState<Record<string, boolean>>({});
-  const [examSubmitted, setExamSubmitted] = useState<boolean>(false);
+  const [submittedQuestions, setSubmittedQuestions] = useState<PracticeQuestion[] | null>(null);
+  const examSubmitted = submittedQuestions !== null;
   const [modelModalQuestion, setModelModalQuestion] = useState<PracticeQuestion | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
@@ -132,7 +133,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
     setSelectedDifficulty('all');
     setOnlyMissed(false);
     setFocusIndex(0);
-    setExamSubmitted(false);
+    setSubmittedQuestions(null);
   }, [questions]);
 
   // Compute filtered list
@@ -149,10 +150,14 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
     });
   }, [questions, selectedModule, selectedCategory, selectedDifficulty, onlyMissed, firstAttemptResults]);
 
-  const filtered = useMemo(() => {
+  const eligible = useMemo(() => {
     if (sessionLimit === 'all') return filteredBase;
     return filteredBase.slice(0, sessionLimit);
   }, [filteredBase, sessionLimit]);
+
+  // Recording a correct first attempt removes it from the missed filter.
+  // Grade and review the original paper until a retake or a filter change.
+  const filtered = submittedQuestions ?? eligible;
 
   // Clamp focusIndex when filtered list shrinks
   useEffect(() => {
@@ -171,7 +176,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
     setOnlyMissed(false);
     setSessionLimit('all');
     if (quizMode === 'exam') {
-      setExamSubmitted(false);
+      setSubmittedQuestions(null);
       setSelectedOptions({});
       setCheckedStatus({});
     }
@@ -189,7 +194,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
 
   const resetExamIfNeeded = () => {
     if (quizMode === 'exam') {
-      setExamSubmitted(false);
+      setSubmittedQuestions(null);
       setSelectedOptions({});
       setCheckedStatus({});
     }
@@ -209,7 +214,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
     setSelectedOptions({});
     setCheckedStatus({});
     setShowHint({});
-    setExamSubmitted(false);
+    setSubmittedQuestions(null);
     setModelModalQuestion(null);
   };
 
@@ -218,7 +223,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
     setSelectedOptions({});
     setCheckedStatus({});
     setShowHint({});
-    setExamSubmitted(false);
+    setSubmittedQuestions(null);
   };
 
   const handleRevealHint = (qId: string) => {
@@ -280,7 +285,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
       if (ok) onSolve(q.id);
     }
     setCheckedStatus(nextStatus);
-    setExamSubmitted(true);
+    setSubmittedQuestions(filtered);
   };
 
   const handleTryAgainWithHint = (qId: string) => {
@@ -709,7 +714,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                       btnStyle = 'border-indigo-500 bg-indigo-500/15 text-indigo-900 dark:text-indigo-200';
                     }
                   } else if (quizMode === 'exam' && examSubmitted) {
-                    if (isCorrectOpt) {
+                    if (picked && isCorrectOpt) {
                       btnStyle = 'border-emerald-500 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200';
                     } else if (isPicked) {
                       btnStyle = 'border-rose-500 bg-rose-500/15 text-rose-900 dark:text-rose-200';

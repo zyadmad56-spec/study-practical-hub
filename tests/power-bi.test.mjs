@@ -58,6 +58,7 @@ test('All checkpoint answers are reproducible from the download files', () => {
     assert.ok(month >= 1 && month <= 12);
     months[month-1] += Number(r.Sessions);
   }
+  assert.deepEqual(tasks[8].monthlySessions, months.slice(0, 10));
   const bounce = sum(mobile.filter(r => ['1','Y','TRUE'].includes(r.BounceFlag)));
   assert.deepEqual(tasks.map(t => t.expected), [
     rows.filter(r => !r.DeviceType.trim()).length, mobile.length,

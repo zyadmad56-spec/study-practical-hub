@@ -7,6 +7,7 @@ export interface LabTask {
   formula?: string;
   question: BilingualText;
   expected: number;
+  monthlySessions?: number[];
   hint: BilingualText;
   takeaway: BilingualText;
 }
@@ -129,6 +130,7 @@ export const POWER_BI_LAB: LabTask[] = [
     ],
     question: t('How many sessions does the busiest month show?', 'كام جلسة في أكتر شهر عليه زيارات؟'),
     expected: 320,
+    monthlySessions: [140, 237, 311, 225, 255, 312, 320, 256, 193, 192],
     hint: t('Hover over July. Make sure no device or channel is selected.', 'قف على يوليو واتأكد إن مفيش جهاز أو قناة متحددة.'),
     takeaway: t('July leads this sample. The extract ends in October, so the chart cannot establish a full-year peak.', 'يوليو أعلى شهر في العينة. البيانات بتنتهي في أكتوبر فمينفعش نعمّم على السنة كلها.'),
   },

@@ -27,7 +27,7 @@ export function PowerBiLab({ lang, progress, onChange, onRead }: Props) {
   const ar = lang === 'ar';
   const tr = (en: string, eg: string) => ar ? eg : en;
   const [answer, setAnswer] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState<'invalid' | 'wrong' | null>(null);
   const [hint, setHint] = useState(false);
   const [copied, setCopied] = useState('');
   const idx = Math.max(0, tasks.findIndex(t => t.id === progress.current));
@@ -43,7 +43,7 @@ export function PowerBiLab({ lang, progress, onChange, onRead }: Props) {
   const Back = ar ? ArrowRight : ArrowLeft;
 
   function go(id: string) {
-    setError(''); setAnswer(''); setHint(false); setCopied('');
+    setError(null); setAnswer(''); setHint(false); setCopied('');
     onChange({ ...progress, current: id });
     document.getElementById('power-bi-lab')?.scrollIntoView({ block: 'start' });
   }
@@ -55,12 +55,12 @@ export function PowerBiLab({ lang, progress, onChange, onRead }: Props) {
     if (!ready || complete) return;
     const result = readResult(answer, percentage);
     if (!Number.isFinite(result)) {
-      setError(tr('Enter a valid number in the format shown.', 'اكتب رقم صحيح بنفس التنسيق الموضّح.'));
+      setError('invalid');
     } else if (result !== task.expected) {
-      setError(tr('Try again. Check the steps above.', 'جرّب تاني وراجع الخطوات اللي فوق.'));
+      setError('wrong');
       setHint(true);
     } else {
-      setError(''); setHint(false);
+      setError(null); setHint(false);
       onChange({ ...progress, done: [...progress.done, task.id] });
     }
   }
@@ -81,11 +81,16 @@ export function PowerBiLab({ lang, progress, onChange, onRead }: Props) {
           <span><bdi dir="ltr">{count} / {tasks.length}</bdi> {tr('verified','تم التحقق')}</span>
         </div>
         <h2 className="mt-3 text-xl font-bold">{tr('Nile traffic workshop','ورشة تحليل زيارات Nile')}</h2>
-        <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-300">{tr('Open Power BI Desktop on your computer. Follow along here or on your phone. Use one report for the full workshop. We check the numbers you type, with no access to your report.', 'افتح Power BI Desktop على الكمبيوتر وتابع من هنا أو من موبايلك. اشتغل في نفس التقرير طول الورشة. بنراجع الأرقام اللي بتكتبها من غير وصول لملفك.')}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {['Traffic','Channels'].map(name => <a key={name} href={`/nile/${name}.csv`} download={`${name}.csv`} dir="ltr" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-amber-300 px-4 text-sm font-bold text-slate-950 hover:bg-amber-200"><Download size={16}/>{name}.csv</a>)}
-        </div>
-        <p className="mt-3 text-xs leading-5 text-slate-300">{tr('Use these files only · 300 Nile traffic batches and a channel lookup. Save both on your computer. The full project has different totals.', 'نزّل الملفين على الكمبيوتر واستخدمهم هنا بس. العيّنة فيها 300 صف زيارات وجدول قنوات من Nile. إجماليات المشروع الكامل مختلفة.')}</p>
+        <details key={idx === 0 ? 'start' : 'practice'} open={idx === 0}>
+          <summary className="cursor-pointer py-3 text-sm font-semibold text-amber-300">
+            {tr('Setup and CSV files', 'خطوات البداية وملفات التدريب CSV')}
+          </summary>
+          <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-300">{tr('Open Power BI Desktop on your computer. Follow along here or on your phone. Use one report for the full workshop. We check the numbers you type, with no access to your report.', 'افتح Power BI Desktop على الكمبيوتر وتابع من هنا أو من موبايلك. اشتغل في نفس التقرير طول الورشة. بنراجع الأرقام اللي بتكتبها من غير وصول لملفك.')}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {['Traffic','Channels'].map(name => <a key={name} href={`/nile/${name}.csv`} download={`${name}.csv`} dir="ltr" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-amber-300 px-4 text-sm font-bold text-slate-950 hover:bg-amber-200"><Download size={16}/>{name}.csv</a>)}
+          </div>
+          <p className="mt-3 text-xs leading-5 text-slate-300">{tr('Use these files only · 300 Nile traffic batches and a channel lookup. Save both on your computer. The full project has different totals.', 'نزّل الملفين على الكمبيوتر واستخدمهم هنا بس. العيّنة فيها 300 صف زيارات وجدول قنوات من Nile. إجماليات المشروع الكامل مختلفة.')}</p>
+        </details>
       </div>
       <div className="grid items-start gap-4 xl:grid-cols-[14rem_minmax(0,1fr)]">
         <nav aria-label={tr('Workshop tasks','تمارين الورشة')} className="hidden space-y-1 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900 xl:block">
@@ -129,17 +134,21 @@ export function PowerBiLab({ lang, progress, onChange, onRead }: Props) {
             {complete ? <div role="status" className="mt-3 rounded-xl bg-emerald-50 p-4 text-sm leading-6 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
               <strong className="mb-1 flex items-center gap-2"><CheckCircle2 size={18}/>{tr('Correct','إجابة صح')} · <bdi>{task.expected}{percentage && '%'}</bdi></strong>
               {task.takeaway[lang]}
+              {task.monthlySessions && <MonthlyCheck values={task.monthlySessions} lang={lang}/>}
               <button type="button" className="mt-3 flex items-center gap-2 underline" onClick={() => {
                 setAnswer(''); setCopied('');
                 onChange({...progress, checks:{...progress.checks,[task.id]:[]}, done:progress.done.filter(id=>id!==task.id)});
               }}><RotateCcw size={13}/>{tr('Redo this task','أعد التمرين ده')}</button>
             </div> : <>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <input key={task.id} id="bi-result" aria-labelledby="bi-question" dir="ltr" inputMode={percentage?'decimal':'numeric'} autoComplete="off" placeholder={percentage?'00.00%':'123'} value={answer} onChange={e=>{setError(''); setAnswer(e.target.value);}} className="h-11 w-32 min-w-0 flex-1 rounded-xl border border-slate-300 bg-transparent px-3 dark:border-slate-600"/>
+                <input key={task.id} id="bi-result" aria-labelledby="bi-question" dir="ltr" inputMode={percentage?'decimal':'numeric'} autoComplete="off" placeholder={percentage?'00.00%':'123'} value={answer} onChange={e=>{setError(null); setAnswer(e.target.value);}} className="h-11 w-32 min-w-0 flex-1 rounded-xl border border-slate-300 bg-transparent px-3 dark:border-slate-600"/>
                 <button type="submit" disabled={!ready || !answer.trim()} className="min-h-11 rounded-xl bg-amber-300 px-4 text-sm font-bold text-slate-950 hover:bg-amber-200 disabled:opacity-50">{tr('Check result','راجع النتيجة')}</button>
               </div>
               {!ready && <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">{tr('Tick each step as you complete it to unlock checking.', 'علّم على كل خطوة تنفذها عشان تقدر تراجع إجابتك.')}</p>}
-              <div role="alert" className="mt-2 text-sm text-rose-700 dark:text-rose-300">{error}</div>
+              <div role="alert" className="mt-2 text-sm text-rose-700 dark:text-rose-300">
+                {error === 'invalid' && tr('Enter a valid number in the format shown.', 'اكتب رقم صحيح بنفس التنسيق الموضّح.')}
+                {error === 'wrong' && tr('Try again. Check the steps above.', 'جرّب تاني وراجع الخطوات اللي فوق.')}
+              </div>
               <button type="button" aria-expanded={hint} className="flex items-center gap-1 py-2 text-sm font-bold text-cyan-700 dark:text-cyan-300" onClick={()=>setHint(!hint)}><Lightbulb size={16}/>{hint ? tr('Hide hint','اخفي التلميح') : tr('Show hint','محتاج تلميح؟')}</button>
               {hint && <p className="text-sm leading-6">{task.hint[lang]}</p>}
             </>}
@@ -153,5 +162,36 @@ export function PowerBiLab({ lang, progress, onChange, onRead }: Props) {
         </div>
       </div>
     </section>
+  );
+}
+
+function MonthlyCheck({values, lang}: {values: number[]; lang: Lang}) {
+  const peak = Math.max(...values);
+  const [month, setMonth] = useState(values.indexOf(peak));
+  const format = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en', { month: 'long' });
+  const names = values.map((_, i) => format.format(new Date(2015, i, 1)));
+  const x = (i: number) => 5 + 90 * i / (values.length - 1);
+  const y = (n: number) => 34 - 30 * n / peak;
+  return (
+    <figure className="mt-3 max-w-md rounded-xl bg-white p-3 text-slate-900">
+      <figcaption className="font-bold">
+        {lang === 'ar' ? 'قارن رسمك بالعينة · جلسات 2015' : 'Compare your chart · 2015 sessions'}
+      </figcaption>
+      <svg viewBox="0 0 100 40" direction="ltr" className="w-full" aria-hidden="true">
+        <path d="M5 34 H95" stroke="#cbd5e1" strokeWidth=".4" />
+        <polyline points={values.map((n, i) => x(i) + ',' + y(n)).join(' ')} fill="none" stroke="#0e7490" strokeWidth=".8" />
+        {values.map((n, i) => <g key={i}>
+          <circle cx={x(i)} cy={y(n)} r={month === i ? 2 : 1} fill={month === i ? '#c2410c' : '#0e7490'} />
+          <text x={x(i)} y="39" fontSize="3.6" textAnchor="middle">{i + 1}</text>
+        </g>)}
+      </svg>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <select aria-label={lang === 'ar' ? 'قارن شهر' : 'Compare month'} className="h-11 rounded-lg border border-slate-400 bg-white px-2"
+          value={month} onChange={e => setMonth(Number(e.target.value))}>
+          {names.map((name, i) => <option value={i} key={name}>{name}</option>)}
+        </select>
+        <output className="font-bold text-orange-800">{values[month]} {lang === 'ar' ? 'جلسة' : 'sessions'}</output>
+      </div>
+    </figure>
   );
 }
